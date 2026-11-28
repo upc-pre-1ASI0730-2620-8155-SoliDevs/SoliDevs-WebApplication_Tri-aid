@@ -7,50 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [3.6.0] - 2026-11-27
-
-### Fixed
-- Escalating an incident moves the patient's referral to Trauma Shock (also when a triage referral already existed), raises one incident per patient listing every altered vital sign and the triage priority, is offered once per patient and plays the closing tick animation.
-- The closed filter hides escalated cards as well as resolved ones, and an episode keeps a single open incident.
-- Referrals created before tenancy (no institution) stay visible in the panel, patients and reports; referral resources send the episode id as the API expects.
-- The out-of-range notice shows the blood pressure as one value instead of a raw label per reading.
-
-## [3.7.0] - 2026-11-28
-
-### Fixed
-- Approving the triage suggestion stays approved when leaving and re-entering the view; the suggestion is only recalculated when the vital signs change the level.
-- The patient file shows the confirmed level; before, it read the classification answer as a list and always saw none.
-
-### Changed
-- Status chips on the panel, patients, reports and the patient file show a skeleton until classifications and referrals have loaded instead of flashing intermediate states; the panel loads its sources in parallel.
-
-## [3.9.0] - 2026-11-28
-
-### Added
-- Patients and episodes carry their institution; each institution only sees its own patients, episodes, classifications, referrals and incidents, and its queue positions.
-
-### Fixed
-- The subscription page shows the trial renewal date instead of "Invalid Date"; the staff voucher shows the episode code; readings cannot be confirmed with empty values; the referral view queue uses the same tiles as the panel.
-
-### Changed
-- Only the Essential and Professional plans are offered; the Institutional plan is gone and Professional no longer mentions multiple sites.
-
-
-## [3.10.0] - 2026-11-28
-
-### Added
-- The referral voucher can be sent by e-mail from the voucher dialog. If the patient has no e-mail on file the dialog asks for one, and then whether to link that address to the patient's account; the server delivers the message with the QR through Resend.
-
-### Changed
-- The voucher dialog keeps patient, episode, specialty and room in two columns and centers the QR on phones.
-
-
-## [3.14.0] - 2026-11-29
+## [3.14.0] - 2026-11-28
 
 ### Changed
 - Locale catalogs are nested by screen or module (`categories.title`) and vue-i18n resolves them natively; the custom message resolver is gone. Three keys that collided with a nested branch were renamed.
 
-## [3.13.0] - 2026-11-29
+## [3.13.0] - 2026-11-28
 
 ### Added
 - Every API request carries the UI language (`Accept-Language`), so error messages from the backend arrive in Spanish or English accordingly.
@@ -71,6 +33,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On phones the referral actions stack inside the card, and the sidebar menu scrolls on its own while the account block and sign-out stay pinned above the system and browser bars.
 
 
+## [3.10.0] - 2026-11-28
+
+### Added
+- The referral voucher can be sent by e-mail from the voucher dialog. If the patient has no e-mail on file the dialog asks for one, and then whether to link that address to the patient's account; the server delivers the message with the QR through Resend.
+
+### Changed
+- The voucher dialog keeps patient, episode, specialty and room in two columns and centers the QR on phones.
+
+
+## [3.9.0] - 2026-11-28
+
+### Added
+- Patients and episodes carry their institution; each institution only sees its own patients, episodes, classifications, referrals and incidents, and its queue positions.
+
+### Fixed
+- The subscription page shows the trial renewal date instead of "Invalid Date"; the staff voucher shows the episode code; readings cannot be confirmed with empty values; the referral view queue uses the same tiles as the panel.
+
+### Changed
+- Only the Essential and Professional plans are offered; the Institutional plan is gone and Professional no longer mentions multiple sites.
+
+
 ## [3.8.0] - 2026-11-28
 
 ### Added
@@ -85,6 +68,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Spanish copy: the devices hint, the profile role and shift, the staff form options and the triage reason when no urgency criterion applies.
 - The patient portal works while a staff session is open in the same browser: the staff token no longer replaces the patient token.
 - The patient file always offers a new access code and tells the staff to regenerate it when the patient reports it no longer works.
+
+## [3.7.0] - 2026-11-28
+
+### Fixed
+- Approving the triage suggestion stays approved when leaving and re-entering the view; the suggestion is only recalculated when the vital signs change the level.
+- The patient file shows the confirmed level; before, it read the classification answer as a list and always saw none.
+
+### Changed
+- Status chips on the panel, patients, reports and the patient file show a skeleton until classifications and referrals have loaded instead of flashing intermediate states; the panel loads its sources in parallel.
+
+## [3.6.0] - 2026-11-27
+
+### Fixed
+- Escalating an incident moves the patient's referral to Trauma Shock (also when a triage referral already existed), raises one incident per patient listing every altered vital sign and the triage priority, is offered once per patient and plays the closing tick animation.
+- The closed filter hides escalated cards as well as resolved ones, and an episode keeps a single open incident.
+- Referrals created before tenancy (no institution) stay visible in the panel, patients and reports; referral resources send the episode id as the API expects.
+- The out-of-range notice shows the blood pressure as one value instead of a raw label per reading.
 
 ## [3.5.0] - 2026-11-26
 
@@ -103,25 +103,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Registration and dialog rendering (single root under the router transition), referral lookup through the episode endpoint, panel counts derived from live referrals, and responsive spacing on Pacientes and the episodes list.
 
-## [3.1.0] - 2026-11-21
-
-### Added
-- Registration shows a "waking up the server" notice when the API takes long to answer.
-
-### Fixed
-- The trial subscription is created with its renewal date and grace period.
-
-## [3.2.0] - 2026-11-21
-
-### Added
-- Patient list marks each patient as classified or referred from the persisted classifications and referrals.
-- Reports: referral status in the care log, UTC-safe cycle time and translated severity in the alert log.
-
-## [3.3.0] - 2026-11-21
-
-### Fixed
-- Acknowledge failures on escalated incidents are reported to the user.
-
 ## [3.4.0] - 2026-11-22
 
 ### Changed
@@ -130,6 +111,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Route `/alerting` → `/incidents`; endpoint path `VITE_ALERTS_ENDPOINT_PATH` → `VITE_INCIDENTS_ENDPOINT_PATH="/incidents"`.
   - UI vocabulary: i18n keys `alerting.*` → `incidents.*`, `nav.alerts` → `nav.incidents`, `reports.mAlerts`/`alertLog`/`noAlerts` → `mIncidents`/`incidentLog`/`noIncidents`; every visible text now reads "Incidencias" / "Incidents" (nav, bell, center, reports, login, suspended, plan features).
   - View and store variables renamed (`activeAlerts` → `activeIncidents`, `displayAlerts` → `displayIncidents`, `acknowledgeAlert` → `acknowledgeIncident`, `playAlertSound` → `playIncidentSound`, `alerts` → `incidents` in reports).
+
+## [3.3.0] - 2026-11-21
+
+### Fixed
+- Acknowledge failures on escalated incidents are reported to the user.
+
+## [3.2.0] - 2026-11-21
+
+### Added
+- Patient list marks each patient as classified or referred from the persisted classifications and referrals.
+- Reports: referral status in the care log, UTC-safe cycle time and translated severity in the alert log.
+
+## [3.1.0] - 2026-11-21
+
+### Added
+- Registration shows a "waking up the server" notice when the API takes long to answer.
+
+### Fixed
+- The trial subscription is created with its renewal date and grace period.
 
 ## [3.0.0] - 2026-11-12
 
