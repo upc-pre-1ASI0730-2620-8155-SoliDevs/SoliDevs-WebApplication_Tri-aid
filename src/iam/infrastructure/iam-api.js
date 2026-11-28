@@ -23,6 +23,9 @@ export class IamApi extends BaseApi {
         this.#sessionsEndpoint = new BaseEndpoint(this, sessionsEndpointPath)
     }
 
+    /** Patient sign-in for the portal: IAM authenticates patients and staff alike. */
+    signInPatient(identifier, password) { return this.http.post('/auth/patient/login', { identifier: identifier.trim(), password }) }
+
     getUsers() { return this.#usersEndpoint.getAll() }
     getUserById(id) { return this.#usersEndpoint.getById(id) }
     createUser(resource) { return this.#usersEndpoint.create(resource) }

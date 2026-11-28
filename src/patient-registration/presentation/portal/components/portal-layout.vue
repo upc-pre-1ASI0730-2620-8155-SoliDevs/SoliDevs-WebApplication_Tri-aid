@@ -8,9 +8,9 @@
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { patientPortalStore } from '../../application/patient-portal-store.js'
+import { patientPortalStore } from '../../../../iam/application/patient-portal-store.js'
 import '../styles/portal.css'
-import LangSwitch from '../../../shared/presentation/components/lang-switch.vue'
+import LangSwitch from '../../../../shared/presentation/components/lang-switch.vue'
 
 const route = useRoute()
 const router = useRouter()

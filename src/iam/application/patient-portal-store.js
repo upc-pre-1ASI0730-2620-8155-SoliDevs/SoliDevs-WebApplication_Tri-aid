@@ -1,6 +1,6 @@
 import { reactive, markRaw } from 'vue'
-import { PatientPortalService } from '../infrastructure/patient-portal.service.js'
-import { PortalOverview } from '../domain/model/portal-overview.entity.js'
+import { PatientPortalService } from '../../patient-registration/infrastructure/patient-portal.service.js'
+import { PortalOverview } from '../../patient-registration/domain/model/portal-overview.entity.js'
 
 const TOKEN_KEY = 'triaid.portal.token'
 const PATIENT_KEY = 'triaid.portal.patient'
@@ -87,4 +87,4 @@ export const patientPortalStore = reactive({
     }
 })
 
-import { QueuePosition } from '../domain/model/portal-overview.entity.js'
+import { QueuePosition } from '../../patient-registration/domain/model/portal-overview.entity.js'

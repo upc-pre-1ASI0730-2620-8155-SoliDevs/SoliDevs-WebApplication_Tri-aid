@@ -7,8 +7,8 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { gsap } from 'gsap'
-import { patientPortalStore } from '../../application/patient-portal-store.js'
-import LangSwitch from '../../../shared/presentation/components/lang-switch.vue'
+import { patientPortalStore } from '../../../../iam/application/patient-portal-store.js'
+import LangSwitch from '../../../../shared/presentation/components/lang-switch.vue'
 import '../styles/portal.css'
 
 const router = useRouter()

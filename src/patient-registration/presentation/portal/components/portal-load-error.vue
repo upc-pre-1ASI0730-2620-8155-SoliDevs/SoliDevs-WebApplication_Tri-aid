@@ -7,7 +7,7 @@
 import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
-import { patientPortalStore } from '../../application/patient-portal-store.js'
+import { patientPortalStore } from '../../../../iam/application/patient-portal-store.js'
 
 const { t } = useI18n()
 const router = useRouter()

@@ -1,4 +1,5 @@
 import { PatientPortalApi } from './patient-portal-api.js'
+import { IamApi } from '../../iam/infrastructure/iam-api.js'
 
 const MESSAGES = {
     'Iam.InvalidCredentials': 'invalidCredentials',
@@ -12,6 +13,7 @@ const MESSAGES = {
 export class PatientPortalService {
     constructor() {
         this.api = new PatientPortalApi()
+        this.iam = new IamApi()
     }
 
     hasToken() { return this.api.hasToken() }
@@ -26,7 +28,7 @@ export class PatientPortalService {
      */
     async signIn(identifier, password) {
         try {
-            const r = await this.api.signIn(identifier, password)
+            const r = await this.iam.signInPatient(String(identifier).trim(), password)
             return { ok: true, data: r.data }
         } catch (e) {
             const status = e?.response?.status
