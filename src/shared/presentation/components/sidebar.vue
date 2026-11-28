@@ -40,11 +40,11 @@ const items = computed(() => allItems.filter(it => !it.adminOnly || iamStore.isA
     </nav>
 
     <footer v-if="session.name" class="sb__foot">
-      <router-link to="/profile" class="sb__user" :title="t('nav.profile')">
-        <span class="sb__av">{{ session.initials }}</span>
-        <div><b>{{ session.name }}</b><small>{{ t('role.' + session.unit, session.unit) }}</small></div>
-      </router-link>
-      <a href="/login" class="sb__out" @click.prevent="signOut"><i class="pi pi-sign-out"></i><span>{{ t('nav.signOut') }}</span></a>
+        <router-link to="/profile" class="sb__user" :title="t('nav.profile')">
+          <span class="sb__av">{{ session.initials }}</span>
+          <div><b>{{ session.name }}</b><small>{{ t('role.' + session.unit, session.unit) }}</small></div>
+        </router-link>
+        <a href="/login" class="sb__out" @click.prevent="signOut"><i class="pi pi-sign-out"></i><span>{{ t('nav.signOut') }}</span></a>
     </footer>
   </aside>
 </template>
@@ -61,7 +61,9 @@ const items = computed(() => allItems.filter(it => !it.adminOnly || iamStore.isA
 .sb__link:hover{background:rgba(255,255,255,.05);color:#fff}
 .sb__link.router-link-active{background:#12382a;color:var(--ta-accent)}
 .sb__badge{margin-left:auto;background:var(--ta-danger);color:#fff;font-size:10px;font-weight:600;min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:grid;place-items:center;box-sizing:border-box}
-.sb__foot{border-top:1px solid rgba(255,255,255,.08);padding-top:14px;display:grid;gap:10px}
+/* Pinned below the menu; its bottom padding clears the system and browser bars on phones. */
+.sb__foot{flex:none;margin-top:auto;border-top:1px solid rgba(255,255,255,.08);padding:14px 0 calc(14px + env(safe-area-inset-bottom, 0px) + 18px);display:grid;gap:10px}
+@media(max-width:760px){.sb__nav{flex:1;min-height:0;overflow-y:auto}.sb__foot{padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px) + 44px)}}
 .sb__user{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;text-decoration:none;color:inherit;transition:background .2s}
 .sb__user:hover{background:rgba(255,255,255,.06)}
 .sb__av{width:26px;height:26px;border-radius:7px;background:#12382a;color:var(--ta-accent);display:grid;place-items:center;font-size:9px;font-weight:600;flex:none}
@@ -72,8 +74,8 @@ const items = computed(() => allItems.filter(it => !it.adminOnly || iamStore.isA
 
 /* Tablet/mobile: sliding drawer (opened from the topbar hamburger) */
 @media(max-width:900px){
-  /* Scrolls on its own and leaves room below the sign-out link for the system and browser bars on phones. */
-  .sb{position:fixed;top:0;left:0;bottom:0;z-index:60;width:262px;overflow-y:auto;padding:22px 14px calc(16px + env(safe-area-inset-bottom, 0px) + 24px);transform:translateX(-105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 40px rgba(6,20,14,.35);visibility:hidden}
+  /* Phones: only the menu scrolls; the account block and sign-out stay pinned above the system and browser bars. */
+  .sb{position:fixed;top:0;left:0;bottom:0;z-index:60;width:262px;overflow:hidden;padding:22px 14px 0;transform:translateX(-105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 40px rgba(6,20,14,.35);visibility:hidden}
   .sb.sb--open{transform:translateX(0);visibility:visible}
   .sb__link{padding:12px 14px;border-radius:10px}
 }
