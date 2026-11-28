@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.15.0] - 2026-11-28
+
+### Changed
+- BREAKING: the patient portal is no longer a separate `patient-portal` folder. It is the read-only face of the Patient Registration context (`presentation/portal`) and patients sign in through IAM (`IamApi.signInPatient`, session store in `iam/application`), mirroring the backend where `PatientPortal/` lives inside PatientRegistration and authentication is owned by Iam. No behavior changes.
+
 ## [3.14.0] - 2026-11-28
 
 ### Changed
