@@ -72,7 +72,8 @@ const items = computed(() => allItems.filter(it => !it.adminOnly || iamStore.isA
 
 /* Tablet/mobile: sliding drawer (opened from the topbar hamburger) */
 @media(max-width:900px){
-  .sb{position:fixed;top:0;left:0;bottom:0;z-index:60;width:262px;padding:22px 14px 16px;transform:translateX(-105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 40px rgba(6,20,14,.35);visibility:hidden}
+  /* Bottom padding keeps the sign-out link clear of the system navigation bar on phones. */
+  .sb{position:fixed;top:0;left:0;bottom:0;z-index:60;width:262px;padding:22px 14px calc(16px + env(safe-area-inset-bottom, 0px) + 40px);transform:translateX(-105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 40px rgba(6,20,14,.35);visibility:hidden}
   .sb.sb--open{transform:translateX(0);visibility:visible}
   .sb__link{padding:12px 14px;border-radius:10px}
 }
