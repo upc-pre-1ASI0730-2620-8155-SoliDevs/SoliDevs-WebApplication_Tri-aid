@@ -45,6 +45,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The voucher dialog keeps patient, episode, specialty and room in two columns and centers the QR on phones.
 
 
+## [3.14.0] - 2026-11-29
+
+### Changed
+- Locale catalogs are nested by screen or module (`categories.title`) and vue-i18n resolves them natively; the custom message resolver is gone. Three keys that collided with a nested branch were renamed.
+
 ## [3.13.0] - 2026-11-29
 
 ### Added
