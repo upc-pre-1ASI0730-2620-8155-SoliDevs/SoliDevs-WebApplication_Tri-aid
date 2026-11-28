@@ -45,6 +45,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The voucher dialog keeps patient, episode, specialty and room in two columns and centers the QR on phones.
 
 
+## [3.12.0] - 2026-11-28
+
+### Fixed
+- Incidents are stored with language-neutral keys and shown in the UI language in the incidents center, the notification bell and the reports, instead of keeping the Spanish text they were created with.
+
 ## [3.11.0] - 2026-11-28
 
 ### Added
