@@ -98,7 +98,7 @@ const fullName = p => `${p.surnames}, ${p.names}`
 
       <div v-else class="pl-empty">
         <i class="pi pi-users"></i>
-        <b>{{ rows.length ? t('pl.noResults') : t('pl.empty') }}</b>
+        <b>{{ rows.length ? t('pl.noResultsTitle') : t('pl.emptyTitle') }}</b>
         <p>{{ rows.length ? t('pl.noResults.hint') : t('pl.empty.hint') }}</p>
       </div>
     </section>
