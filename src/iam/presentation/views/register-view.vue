@@ -222,7 +222,7 @@ function animateReject() {
               <b class="rg__plan__name">{{ planName(p) }}</b>
               <span class="rg__plan__for">{{ planFor(p) }}</span>
               <span class="rg__plan__price">
-                {{ p.priceFor(cycle) === 0 ? t('plan.institutional.price') : `S/ ${p.priceFor(cycle)}` }}<small>/{{ t(cycle === 'annual' ? 'subscription.perYear' : 'subscription.perMonth') }}</small>
+                {{ `S/ ${p.priceFor(cycle)}` }}<small>/{{ t(cycle === 'annual' ? 'subscription.perYear' : 'subscription.perMonth') }}</small>
               </span>
               <ul class="rg__plan__feats">
                 <li v-for="(f, fi) in p.features" :key="f">{{ planFeat(p, fi) }}</li>
@@ -359,7 +359,7 @@ function animateReject() {
 .rg__cycle button.on{background:var(--ta-brand);color:#fff}
 .rg__cycle em{font-style:normal;font-size:.68rem;background:rgba(255,255,255,.25);border-radius:999px;padding:2px 8px}
 .rg__cycle button:not(.on) em{background:#e3f6ea;color:var(--ta-brand)}
-.rg__plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:18px;align-items:stretch}
+.rg__plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,320px));justify-content:center;gap:20px;margin-bottom:18px;align-items:stretch}
 .rg__plan{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--ta-surface);border:1px solid var(--ta-line);border-radius:16px;padding:18px 18px;cursor:pointer;font:inherit;text-align:left;color:var(--ta-text);transition:transform .25s ease,box-shadow .25s ease}
 .rg__plan:hover{transform:translateY(-6px);box-shadow:0 14px 34px rgba(10,34,26,.12)}
 .rg__plan.sel{border:2px solid var(--ta-brand)}
