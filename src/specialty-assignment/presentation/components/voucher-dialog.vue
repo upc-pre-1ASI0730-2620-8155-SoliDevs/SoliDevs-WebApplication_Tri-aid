@@ -65,12 +65,12 @@ async function downloadQr() {
 .vd-overlay{position:fixed;inset:0;background:rgba(8,20,14,.45);display:grid;place-items:center;z-index:40;padding:20px}
 .vd-modal{width:min(480px,100%);display:grid;gap:10px}
 .vd-kicker{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ta-brand);font-weight:700}
-.vd-qr{width:180px;height:180px;padding:10px;background:#fff;border:1px solid var(--ta-line);border-radius:10px}
+.vd-qr{width:180px;height:180px;padding:10px;background:#fff;border:1px solid var(--ta-line);border-radius:10px;justify-self:center}
 .vd-qr :deep(svg){width:100%;height:100%;display:block}
 .vd-code{font-family:var(--ta-mono);font-size:10.5px;color:var(--ta-text);background:#f2f6f4;border:1px solid var(--ta-line);border-radius:8px;padding:6px 10px;word-break:break-all;text-decoration:none}
 .vd-dl{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin:4px 0 0}
-@media(max-width:600px){.vd-dl{grid-template-columns:1fr}}
-.vd-dl div{display:grid;gap:3px}
+.vd-dl div{display:grid;gap:3px;min-width:0}
+.vd-dl dd{overflow-wrap:anywhere}
 .vd-dl dt{font-size:11px;color:var(--ta-muted)}
 .vd-dl dd{margin:0;font-size:13px;font-weight:500}
 .vd-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
