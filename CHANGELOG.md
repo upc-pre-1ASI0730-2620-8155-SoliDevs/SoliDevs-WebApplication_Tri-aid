@@ -24,6 +24,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Status chips on the panel, patients, reports and the patient file show a skeleton until classifications and referrals have loaded instead of flashing intermediate states; the panel loads its sources in parallel.
 
+## [3.9.0] - 2026-11-28
+
+### Added
+- Patients and episodes carry their institution; each institution only sees its own patients, episodes, classifications, referrals and incidents, and its queue positions.
+
+### Fixed
+- The subscription page shows the trial renewal date instead of "Invalid Date"; the staff voucher shows the episode code; readings cannot be confirmed with empty values; the referral view queue uses the same tiles as the panel.
+
+### Changed
+- Only the Essential and Professional plans are offered; the Institutional plan is gone and Professional no longer mentions multiple sites.
+
+
+## [3.10.0] - 2026-11-28
+
+### Added
+- The referral voucher can be sent by e-mail from the voucher dialog. If the patient has no e-mail on file the dialog asks for one, and then whether to link that address to the patient's account; the server delivers the message with the QR through Resend.
+
+### Changed
+- The voucher dialog keeps patient, episode, specialty and room in two columns and centers the QR on phones.
+
+
+## [3.11.0] - 2026-11-28
+
+### Added
+- The patient file's visit history shows each visit with its triage level, referral specialty and outcome, highlights the current visit and notes a first visit.
+
+### Fixed
+- The devices view shows instrument names in the UI language.
+- Spanish copy says "incidentes" throughout the incidents center, bell, reports and login.
+- On phones the referral actions stack inside the card, and the sidebar menu scrolls on its own while the account block and sign-out stay pinned above the system and browser bars.
+
+
 ## [3.8.0] - 2026-11-28
 
 ### Added
