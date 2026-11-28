@@ -1,3 +1,5 @@
+import { t } from '../../shared/application/i18n.js'
+import { incidentSign, incidentValue, incidentRange } from '../domain/services/incident-presentation.js'
 import { reactive, computed } from 'vue'
 
 // Real incidents come from the Incidents bounded context (persisted and
@@ -20,8 +22,8 @@ export function toBellItem(i) {
     return {
         id: i.id,
         level,
-        title: i.title || (i.vitalSign ? `${i.vitalSign}: ${i.value ?? ''}` : 'Incidencia'),
-        detail: i.detail || (i.patientName ? `${i.patientName}${i.safeRange ? ' · ' + i.safeRange : ''}` : ''),
+        title: i.title || (i.vitalSign ? `${incidentSign(i)}: ${incidentValue(i)}` : t('incidents.title')),
+        detail: i.detail || (i.patientName ? `${i.patientName}${i.safeRange ? ' · ' + incidentRange(i) : ''}` : ''),
         time,
         read: i.read ?? (severity === 'resolved' || severity === 'escalated'),
         episodeId: i.episodeId || i.episode || null

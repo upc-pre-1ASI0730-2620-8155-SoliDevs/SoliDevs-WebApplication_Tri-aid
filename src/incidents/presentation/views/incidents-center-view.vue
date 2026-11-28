@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { gsap } from 'gsap';
+import { incidentSign, incidentValue, incidentRange } from '../../domain/services/incident-presentation.js'
 import { IncidentsService } from '../../infrastructure/incidents.service.js';
 import { SpecialtyAssignmentService } from '../../../specialty-assignment/infrastructure/specialty-assignment.service.js';
 import { findEpisode, saveEpisode } from '../../../patient-registration/application/patient-store.js';
@@ -107,7 +108,7 @@ const confirmEscalate = async () => {
     if (!trauma) { notify({ type: 'error', title: t('incidents.escError') }); return; }
     // The episode usually already carries a triage referral (e.g. Traumatología). Escalating
     // must move that referral to Trauma Shock, not just rewrite its symptom.
-    const reason = `EMERGENCIA — ${incident.vitalSign} ${incident.value}`;
+    const reason = `EMERGENCIA — ${incidentSign(incident)} ${incidentValue(incident)}`;
     const existing = await specialtyService.findByEpisode(incident.episode);
     let r;
     if (existing && existing.specialty !== trauma.name) {
@@ -268,14 +269,14 @@ const onDoneEnter = (el, done) => {
         </div>
 
         <div class="al-meta">
-          {{ incident.vitalSign }} · DNI {{ incident.dni }} · {{ incident.episode }} · {{ t('incidents.generated') }} {{ incident.time }}
+          {{ incidentSign(incident) }} · DNI {{ incident.dni }} · {{ incident.episode }} · {{ t('incidents.generated') }} {{ incident.time }}
         </div>
 
         <div class="al-value">
-          <span v-if="incident.severity === 'resolved'" class="al-ok"><i class="pi pi-check-circle"></i> {{ incident.value }}</span>
+          <span v-if="incident.severity === 'resolved'" class="al-ok"><i class="pi pi-check-circle"></i> {{ incidentValue(incident) }}</span>
           <template v-else>
-            <b class="al-val">{{ incident.value }}</b>
-            <span class="al-safe">· {{ t('incidents.safeRange') }} {{ incident.safeRange }}</span>
+            <b class="al-val">{{ incidentValue(incident) }}</b>
+            <span class="al-safe">· {{ t('incidents.safeRange') }} {{ incidentRange(incident) }}</span>
           </template>
         </div>
 
