@@ -764,5 +764,12 @@
   "portal.error.title": "No pudimos cargar tu información",
   "portal.error.notFound": "No pudimos cargar tu información.",
   "portal.error.retry": "Reintentar",
-  "portal.error.signIn": "Iniciar sesión"
+  "portal.error.signIn": "Iniciar sesión",
+  "pf.hist.firstVisit": "Es la primera visita de este paciente en la institución.",
+  "pf.hist.current": "Visita actual",
+  "pf.hist.noLevel": "Sin clasificar",
+  "pf.hist.outcomeAttended": "Atendido",
+  "pf.hist.outcomeReferred": "Derivado",
+  "pf.hist.outcomeClassified": "Clasificado",
+  "pf.hist.outcomeWaiting": "En espera"
 }

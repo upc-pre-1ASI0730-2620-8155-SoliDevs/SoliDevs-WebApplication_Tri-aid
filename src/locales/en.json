@@ -764,5 +764,12 @@
   "portal.error.title": "We could not load your information",
   "portal.error.notFound": "We could not load your information.",
   "portal.error.retry": "Try again",
-  "portal.error.signIn": "Sign in"
+  "portal.error.signIn": "Sign in",
+  "pf.hist.firstVisit": "This is the patient's first visit to the institution.",
+  "pf.hist.current": "Current visit",
+  "pf.hist.noLevel": "Not classified",
+  "pf.hist.outcomeAttended": "Attended",
+  "pf.hist.outcomeReferred": "Referred",
+  "pf.hist.outcomeClassified": "Classified",
+  "pf.hist.outcomeWaiting": "Waiting"
 }
