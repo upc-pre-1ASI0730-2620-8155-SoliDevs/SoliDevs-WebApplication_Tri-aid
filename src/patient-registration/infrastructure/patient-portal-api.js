@@ -26,9 +26,6 @@ export class PatientPortalApi extends BaseApi {
     }
 
     /** Signs a patient in. Identifier is the DNI or the e-mail given at admission. */
-    signIn(identifier, password) {
-        return this.http.post('/auth/patient/login', { identifier, password })
-    }
 
     /** Everything the portal shows, scoped to the token's patient. */
     getOverview() {

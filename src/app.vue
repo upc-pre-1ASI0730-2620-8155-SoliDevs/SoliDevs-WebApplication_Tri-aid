@@ -10,7 +10,7 @@ import LangSwitch from './shared/presentation/components/lang-switch.vue'
 import { t, locale } from './shared/application/i18n.js'
 import { session } from './shared/application/demo-session.js'
 import { subscriptionStore } from './subscription/application/subscription-store.js'
-import { patientPortalStore } from './patient-portal/application/patient-portal-store.js'
+import { patientPortalStore } from './iam/application/patient-portal-store.js'
 
 const route = useRoute()
 const isAuth = computed(() => route.meta.layout === 'auth')

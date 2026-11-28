@@ -4,9 +4,9 @@ import specialtyAssignmentRoutes from '../specialty-assignment/presentation/spec
 import reportsRoutes from '../reports/presentation/reports-routes.js'
 import vitalSignsRoutes from '../vital-signs-capture/presentation/vital-signs-routes.js'
 import subscriptionRoutes from '../subscription/presentation/subscription-routes.js'
-import patientPortalRoutes from '../patient-portal/presentation/patient-portal-routes.js'
+import patientPortalRoutes from '../patient-registration/presentation/portal/patient-portal-routes.js'
 import { accessGuard } from '../shared/application/access-guard.js'
-import { patientPortalStore } from '../patient-portal/application/patient-portal-store.js'
+import { patientPortalStore } from '../iam/application/patient-portal-store.js'
 
 export default [
   { path: '/', redirect: '/login' },

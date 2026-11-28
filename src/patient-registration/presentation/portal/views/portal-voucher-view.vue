@@ -8,7 +8,7 @@ import { useI18n } from 'vue-i18n'
 import PortalLoadError from '../components/portal-load-error.vue'
 import { gsap } from 'gsap'
 import QRCode from 'qrcode'
-import { patientPortalStore } from '../../application/patient-portal-store.js'
+import { patientPortalStore } from '../../../../iam/application/patient-portal-store.js'
 import '../styles/portal.css'
 
 const { t, locale } = useI18n()
