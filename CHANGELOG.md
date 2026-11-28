@@ -36,6 +36,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Only the Essential and Professional plans are offered; the Institutional plan is gone and Professional no longer mentions multiple sites.
 
 
+## [3.10.0] - 2026-11-28
+
+### Added
+- The referral voucher can be sent by e-mail from the voucher dialog. If the patient has no e-mail on file the dialog asks for one, and then whether to link that address to the patient's account; the server delivers the message with the QR through Resend.
+
+### Changed
+- The voucher dialog keeps patient, episode, specialty and room in two columns and centers the QR on phones.
+
+
 ## [3.8.0] - 2026-11-28
 
 ### Added
