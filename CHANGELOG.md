@@ -45,6 +45,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The voucher dialog keeps patient, episode, specialty and room in two columns and centers the QR on phones.
 
 
+## [3.11.0] - 2026-11-28
+
+### Added
+- The patient file's visit history shows each visit with its triage level, referral specialty and outcome, highlights the current visit and notes a first visit.
+
+### Fixed
+- The devices view shows instrument names in the UI language.
+- Spanish copy says "incidentes" throughout the incidents center, bell, reports and login.
+- On phones the referral actions stack inside the card, and the sidebar menu scrolls on its own while the account block and sign-out stay pinned above the system and browser bars.
+
+
 ## [3.8.0] - 2026-11-28
 
 ### Added

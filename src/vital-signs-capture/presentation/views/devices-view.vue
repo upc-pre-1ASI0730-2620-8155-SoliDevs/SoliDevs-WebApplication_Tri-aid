@@ -59,7 +59,7 @@ function toggleOnline(d) {
       <div class="dev-form">
         <select class="ta-select" v-model="newType">
           <option v-for="vt in vitalTypes" :key="vt.key" :value="vt.key">
-            {{ vt.device }} ({{ vt.label }})
+            {{ t('vital.' + vt.key + '.device') }} ({{ t('vital.' + vt.key + '.label') }})
           </option>
         </select>
         <input class="ta-input" v-model="newModel" :placeholder="t('devices.modelPh')" @keyup.enter="handleAddCustom" />
@@ -75,7 +75,7 @@ function toggleOnline(d) {
         <li v-for="d in store.devices" :key="d.id">
           <span class="fd-ico"><svg viewBox="0 0 24 24" v-html="icons[d.type]"></svg></span>
           <div class="fd-info">
-            <b>{{ getVitalInfo(d.type).device }} · {{ d.model }}</b>
+            <b>{{ t('vital.' + d.type + '.device') }} · {{ d.model }}</b>
             <small>{{ d.lastUse ? t('devices.lastUse', { time: d.lastUse }) : t('devices.noReads') }}</small>
           </div>
           <button class="fd-badge" :class="d.online ? 'on' : 'off'" @click="toggleOnline(d)">

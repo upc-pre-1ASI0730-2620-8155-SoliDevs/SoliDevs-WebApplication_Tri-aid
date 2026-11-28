@@ -261,5 +261,7 @@ onMounted(async () => {
 .rc-sugg b{font-size:15px}
 .rc-tag{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--ta-brand);background:#e3f3ea;border-radius:999px;padding:4px 10px;white-space:nowrap}
 .rc-select{max-width:420px;margin-top:0}
-.rc-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:26px}
+.rc-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:26px}
+.rc-actions .ta-btn{white-space:nowrap}
+@media(max-width:600px){.rc-actions{flex-direction:column;align-items:stretch}.rc-actions .ta-btn{text-align:center;justify-content:center}}
 </style>

@@ -5,6 +5,7 @@ import { store, findEpisode, ageOf, fmtTime, fmtDateTime, saveEpisode } from '..
 import { docLabel } from '../../application/document-types.js'
 import { t, sexLabel } from '../../../shared/application/i18n.js'
 import { levelByCode } from '../../../shared/domain/shared-kernel/triage-level.js'
+import { TriageApi } from '../../../triage-classification/infrastructure/triage-api.js'
 import { TriageClassificationService } from '../../../triage-classification/infrastructure/triage-classification.service.js'
 import { SpecialtyAssignmentApi } from '../../../specialty-assignment/infrastructure/specialty-assignment-api.js'
 import { PatientRegistrationApi } from '../../infrastructure/patient-registration-api.js'
@@ -56,6 +57,31 @@ const rows = computed(() => [
   [t('pf.r.address'), p.value.address]
 ])
 const visits = computed(() => store.episodes.filter(e => e.key === ep.value.key).slice().reverse())
+// What happened on each visit: triage level, referral and outcome, resolved from the
+// classifications and referrals already loaded for the flow state.
+const visitFacts = ref(new Map())
+async function loadVisitFacts() {
+  const list = visits.value
+  if (!list.length) return
+  try {
+    const [rc, rr] = await Promise.all([new TriageApi().getClassifications(), new SpecialtyAssignmentApi().getReferrals()])
+    const cls = new Map((rc.data || []).map(c => [String(c.episodeId), c]))
+    const refs = new Map((rr.data || []).map(r => [String(r.episodeId), r]))
+    const facts = new Map()
+    for (const v of list) {
+      const c = cls.get(String(v.id)); const l = c?.level ? levelByCode(String(c.level).split('_')[0]) : null
+      const r = refs.get(String(v.id))
+      facts.set(String(v.id), {
+        level: l ? { code: l.code, name: t('triage.level.' + l.code + '.name'), color: l.color } : null,
+        specialty: r?.specialty || null,
+        outcome: v.state === 'Attended' || String(v.state).toLowerCase() === 'attended' ? 'attended' : r ? 'referred' : (c ? 'classified' : 'waiting')
+      })
+    }
+    visitFacts.value = facts
+  } catch (e) { console.error(e) }
+}
+watch(visits, loadVisitFacts, { immediate: true })
+const outcomeLabel = o => ({ attended: t('pf.hist.outcomeAttended'), referred: t('pf.hist.outcomeReferred'), classified: t('pf.hist.outcomeClassified'), waiting: t('pf.hist.outcomeWaiting') })[o] || ''
 
 /* ---------- Tabs ---------- */
 // A freshly registered patient arrives with its one-time portal code: open the
@@ -144,8 +170,21 @@ function onVitalsConfirmed() {
       <section v-else key="h" class="ta-card">
         <h3 class="ta-h">{{ t('pf.tab.history') }}</h3>
         <p class="ta-sub">{{ t('pf.hist.sub') }}</p>
+        <p v-if="visits.length <= 1" class="fi-visits-empty">{{ t('pf.hist.firstVisit') }}</p>
         <ul class="fi-visits">
-          <li v-for="v in visits" :key="v.id"><b>{{ v.id }}</b><span>{{ t('pf.hist.arrival', { dt: fmtDateTime(v.arrival) }) }}</span></li>
+          <li v-for="v in visits" :key="v.id" :class="{ current: String(v.id) === String(ep.id) }">
+            <div class="fi-visit__head">
+              <b>EP-{{ String(v.id).padStart(4, '0') }}</b>
+              <span>{{ t('pf.hist.arrival', { dt: fmtDateTime(v.arrival) }) }}</span>
+              <span v-if="String(v.id) === String(ep.id)" class="fi-visit__now">{{ t('pf.hist.current') }}</span>
+            </div>
+            <div class="fi-visit__facts">
+              <span v-if="visitFacts.get(String(v.id))?.level" class="fi-visit__level" :style="{ color: visitFacts.get(String(v.id)).level.color }">{{ visitFacts.get(String(v.id)).level.code }} · {{ visitFacts.get(String(v.id)).level.name }}</span>
+              <span v-else class="fi-visit__muted">{{ t('pf.hist.noLevel') }}</span>
+              <span v-if="visitFacts.get(String(v.id))?.specialty">→ {{ visitFacts.get(String(v.id)).specialty }}</span>
+              <span class="fi-visit__outcome" :class="'is-' + (visitFacts.get(String(v.id))?.outcome || 'waiting')">{{ outcomeLabel(visitFacts.get(String(v.id))?.outcome) }}</span>
+            </div>
+          </li>
         </ul>
       </section>
     </Transition>
@@ -174,6 +213,18 @@ function onVitalsConfirmed() {
 .fi-visits{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .fi-visits li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--ta-line);border-radius:10px;background:#fff;font-size:12px}
 .fi-visits b{font-family:var(--ta-mono);font-weight:500}
+.fi-visits-empty{margin:0 0 10px;font-size:13px;color:var(--ta-muted);padding:10px 12px;border:1px dashed var(--ta-line);border-radius:10px}
+.fi-visits li{flex-direction:column;align-items:stretch;gap:6px}
+.fi-visits li.current{border-color:var(--ta-brand);background:#f4faf6}
+.fi-visit__head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.fi-visit__now{margin-left:auto;font-size:10.5px;font-weight:600;color:var(--ta-brand);background:#e8f3ec;border-radius:999px;padding:2px 9px}
+.fi-visit__facts{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;align-items:center}
+.fi-visit__level{font-weight:600}
+.fi-visit__muted{color:var(--ta-muted)}
+.fi-visit__outcome{margin-left:auto;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:#eef0f2;color:var(--ta-muted)}
+.fi-visit__outcome.is-referred{background:#e8f3ec;color:var(--ta-brand)}
+.fi-visit__outcome.is-attended{background:#e8f3ec;color:var(--ta-brand)}
+.fi-visit__outcome.is-classified{background:#fff4e5;color:#b45309}
 .fi-visits span{color:var(--ta-muted)}
 
 @media(max-width:760px){

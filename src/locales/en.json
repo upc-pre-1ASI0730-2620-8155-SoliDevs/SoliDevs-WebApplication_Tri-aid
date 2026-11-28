@@ -774,5 +774,12 @@
   "referral.emailAttached": "E-mail linked to {name}",
   "referral.emailError": "The voucher could not be sent. Try again.",
   "referral.emailNotConfigured": "E-mail delivery is not configured on this deployment.",
-  "referral.cancel": "Cancel"
+  "referral.cancel": "Cancel",
+  "pf.hist.firstVisit": "This is the patient's first visit to the institution.",
+  "pf.hist.current": "Current visit",
+  "pf.hist.noLevel": "Not classified",
+  "pf.hist.outcomeAttended": "Attended",
+  "pf.hist.outcomeReferred": "Referred",
+  "pf.hist.outcomeClassified": "Classified",
+  "pf.hist.outcomeWaiting": "Waiting"
 }
