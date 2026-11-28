@@ -6,6 +6,7 @@ import { ClassificationAssembler } from '../../../triage-classification/infrastr
 import { levelByCode } from '../../../shared/domain/shared-kernel/triage-level.js'
 import LevelDistributionChart from '../components/level-distribution-chart.vue'
 import { IncidentsService } from '../../../incidents/infrastructure/incidents.service.js'
+import { incidentSign, incidentValue } from '../../../incidents/domain/services/incident-presentation.js'
 import { SpecialtyAssignmentApi } from '../../../specialty-assignment/infrastructure/specialty-assignment-api.js'
 import { t } from '../../../shared/application/i18n.js'
 
@@ -174,8 +175,8 @@ const metrics = computed(() => {
           <tr v-for="(a, i) in incidentsInRange" :key="i">
             <td class="rp-ep">{{ a.time }}</td>
             <td class="rp-patient">{{ a.patientName }}</td>
-            <td>{{ a.vitalSign }}</td>
-            <td>{{ a.value }}</td>
+            <td>{{ incidentSign(a) }}</td>
+            <td>{{ incidentValue(a) }}</td>
             <td><span class="rp-sev" :class="'sev--' + a.severity">{{ t('reports.sev.' + a.severity) }}</span></td>
           </tr>
           <tr v-if="!incidentsInRange.length">

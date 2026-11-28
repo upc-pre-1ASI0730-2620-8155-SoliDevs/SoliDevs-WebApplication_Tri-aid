@@ -781,5 +781,12 @@
   "pf.hist.outcomeAttended": "Attended",
   "pf.hist.outcomeReferred": "Referred",
   "pf.hist.outcomeClassified": "Classified",
-  "pf.hist.outcomeWaiting": "Waiting"
+  "pf.hist.outcomeWaiting": "Waiting",
+  "incidents.triageCheck": "Triage classification",
+  "incidents.priorityConfirmed": "Priority {level} confirmed",
+  "incidents.immediate": "Immediate care",
+  "unit.mmHg": "mmHg",
+  "unit.percent": "%",
+  "unit.bpm": "bpm",
+  "unit.celsius": "°C"
 }

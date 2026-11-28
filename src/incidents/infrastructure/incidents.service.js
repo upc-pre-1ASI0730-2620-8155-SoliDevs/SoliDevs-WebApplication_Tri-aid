@@ -39,19 +39,12 @@ export class IncidentsService {
      */
     async generateForEpisode({ episode, patient, outOfRange = [], levelCode = null }) {
         const patientName = `${patient.surnames}, ${patient.names}`
-        const safeRanges = { spo2: '94-100 %', fc: '60-100 lpm', pa: '100-140 mmHg', temp: '36-38 °C' }
-        const labels = { spo2: 'SpO2', fc: 'Frecuencia cardíaca', pa: 'Presión arterial', pas: 'Presión arterial', pad: 'Presión arterial', temp: 'Temperatura' }
-        const units = { spo2: '%', fc: 'lpm', pa: 'mmHg', pas: 'mmHg', pad: 'mmHg', temp: '°C' }
+        // Stored as language-neutral keys; every screen translates them (incident-presentation.js).
         const time = new Date().toTimeString().slice(0, 5)
 
-        const triggers = outOfRange.map(o => ({
-            sign: labels[o.metric] || o.metric,
-            value: `${o.value} ${units[o.metric] || ''}`.trim(),
-            range: safeRanges[o.metric] || '',
-            critical: o.metric === 'spo2'
-        }))
+        const triggers = outOfRange.map(o => ({ sign: o.metric, value: String(o.value), critical: o.metric === 'spo2' }))
         if (levelCode === 'I' || levelCode === 'II') {
-            triggers.push({ sign: 'Clasificación de triaje', value: `Prioridad ${levelCode} confirmada`, range: 'Atención inmediata', critical: true })
+            triggers.push({ sign: 'triage', value: levelCode, critical: true })
         }
         if (!triggers.length) return { ok: true, data: [] }
         // One open incident per episode, however many times the flow runs.
@@ -68,7 +61,7 @@ export class IncidentsService {
             episode: episode.id,
             time,
             value: join('value'),
-            safeRange: join('range'),
+            safeRange: '',
             severity: triggers.some(t => t.critical) ? 'critical' : 'warning',
             createdAt: new Date().toISOString()
         })
