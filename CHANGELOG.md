@@ -45,6 +45,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The voucher dialog keeps patient, episode, specialty and room in two columns and centers the QR on phones.
 
 
+## [3.13.0] - 2026-11-29
+
+### Added
+- Every API request carries the UI language (`Accept-Language`), so error messages from the backend arrive in Spanish or English accordingly.
+
 ## [3.12.0] - 2026-11-28
 
 ### Fixed
