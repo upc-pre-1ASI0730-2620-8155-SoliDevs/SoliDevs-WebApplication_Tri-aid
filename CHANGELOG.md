@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-11-28
+
+Stable release of the web application: the full emergency triage flow from admission to the patient portal.
+
+### Added
+- Patient portal (status, live queue turn, voucher with QR) and the admission voucher scanner.
+- Incidents center: one incident per patient, acknowledge and escalate to Trauma Shock.
+- Staff sign-in with JWT, staff accounts with roles and shifts, institution registration with plans and trial.
+- Referral voucher delivered by e-mail.
+- Institution isolation: every institution only sees its own patients, episodes, referrals and incidents.
+
+- Visit history in the patient file shows every visit with its triage level, specialty and outcome.
+- Voucher dialog adapted to phones (two columns, centered QR) and the referral actions stack on small screens.
+- Every request carries the UI language (`Accept-Language`), so backend errors arrive in Spanish or English.
+- Incidents are stored with language-neutral keys and shown in the UI language; locale catalogs are nested by module.
+- Mobile sidebar: the menu scrolls on its own and the account block stays visible; "Incidentes" in Spanish copy.
+
+### Changed
+- The portal lives inside the Patient Registration and IAM contexts instead of its own folder (3.15.0).
+- The patient portal care timeline ends at the specialty handoff, and the registration dialog presents only the portal access code (3.16.0).
+- Only the Essential and Professional plans are offered (the Institutional plan is gone); the trial shows its renewal date.
+- Alerting became the Incidents bounded context; incidents endpoint moved to `/incidents`.
+- Redesigned panel, patients and staff lists, reports with the NT-158 chart, status skeletons while loading.
+
 ## [3.16.0] - 2026-11-28
 
 ### Changed
