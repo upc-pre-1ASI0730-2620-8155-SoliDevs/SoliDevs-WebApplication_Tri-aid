@@ -19,11 +19,6 @@ export class PortalOverview {
     /** True when the patient was already routed to a specialty. */
     get isReferred() { return this.referral !== null }
 
-    /** True when the patient was already seen: the episode or the referral is closed. */
-    get isAttended() {
-        return this.episode?.state === 'Attended' || (!!this.referral && this.referral.state === 'attended')
-    }
-
     /** True when the episode reached the top of the queue (priority I or II). */
     get isEmergency() { return this.hasPriority && this.classification.level <= 2 }
 }

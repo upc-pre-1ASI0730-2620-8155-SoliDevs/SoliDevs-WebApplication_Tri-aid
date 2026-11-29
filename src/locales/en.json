@@ -205,7 +205,6 @@
       "firstVisit": "This is the patient's first visit to the institution.",
       "current": "Current visit",
       "noLevel": "Not classified",
-      "outcomeAttended": "Attended",
       "outcomeReferred": "Referred",
       "outcomeClassified": "Classified",
       "outcomeWaiting": "Waiting"
@@ -409,9 +408,7 @@
       "note": "Write it down or hand it over now: for security it will not be shown again. If lost, generate a new one from the patient file.",
       "go": "Got it, open file",
       "copy": "Copy code",
-      "copied": "Copied",
-      "qr": "Admission QR",
-      "qrHint": "Admission scans it to open the patient file."
+      "copied": "Copied"
     }
   },
   "sex": {
@@ -849,15 +846,12 @@
       "vitals": "My vital signs · read only",
       "noVitals": "No vital signs recorded yet.",
       "myData": "My data",
-      "readOnly": "Data cannot be edited from the portal. Go to admission for any correction.",
-      "attendedTitle": "You have been seen",
-      "attendedSub": "Your care in {specialty} is complete. Follow any instructions the staff gave you and head home."
+      "readOnly": "Data cannot be edited from the portal. Go to admission for any correction."
     },
     "state": {
       "waiting": "Waiting",
       "triage": "In triage",
-      "referred": "Referred",
-      "attended": "Attended"
+      "referred": "Referred"
     },
     "level": {
       "resuscitation": {
@@ -900,8 +894,6 @@
       "prioritySub": "Confirmed by triage",
       "waiting": "Waiting for consultation",
       "waitingSub": "You will be called by name",
-      "care": "Care",
-      "careSub": "In the consulting room",
       "now": "now",
       "referral": "Referral"
     },
@@ -927,11 +919,7 @@
       "whereToGo": "Where to go when called",
       "whereToGoText": "Room {room}. Bring your voucher with the QR code.",
       "meaning": "What priority {level} means",
-      "autoRefresh": "If the estimate changes, this screen updates on its own.",
-      "doneKicker": "Care completed",
-      "doneTitle": "You were seen in {specialty}",
-      "doneSub": "You are no longer in the queue. Thank you for using Tri-Aid.",
-      "doneVoucher": "Your voucher is still available in the Voucher tab in case you need it for a follow-up."
+      "autoRefresh": "If the estimate changes, this screen updates on its own."
     },
     "voucher": {
       "title": "Your referral",

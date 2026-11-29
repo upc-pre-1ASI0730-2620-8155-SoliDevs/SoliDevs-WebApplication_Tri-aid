@@ -32,9 +32,7 @@ const timeline = computed(() => {
   const hasVitals = !!episode.value && cls.value !== null
   steps.push({ key: 'vitals', done: hasVitals, now: !hasVitals && episode.value.state !== 'Waiting', time: '' })
   steps.push({ key: 'priority', done: !!cls.value, now: !!cls.value && !referral.value, time: cls.value?.confirmedAt ? fmtTime(cls.value.confirmedAt) : '' })
-  const attended = o.value?.isAttended ?? false
-  steps.push({ key: 'waiting', done: attended || !!referral.value, now: !!referral.value && referral.value.isWaiting, time: '' })
-  steps.push({ key: 'care', done: attended, now: false, time: '' })
+  steps.push({ key: 'waiting', done: !!referral.value, now: !!referral.value, time: '' })
   return steps
 })
 
@@ -69,11 +67,7 @@ onMounted(async () => {
       <div class="pp-col main">
         <section class="pp-hero">
           <small>{{ t('portal.status.careState') }}</small>
-          <template v-if="o.isAttended">
-            <div class="pp-hero__title">{{ t('portal.status.attendedTitle') }}</div>
-            <p class="pp-hero__sub">{{ t('portal.status.attendedSub', { specialty: referral?.specialty ?? '' }) }}</p>
-          </template>
-          <template v-else-if="referral">
+          <template v-if="referral">
             <div class="pp-hero__title">{{ t('portal.status.referredTo', { specialty: referral.specialty }) }}</div>
             <p class="pp-hero__sub">{{ t('portal.status.referredSub') }}</p>
             <div class="pp-hero__room"><span class="l">{{ t('portal.status.room') }}</span><span class="n">{{ referral.room }}</span></div>

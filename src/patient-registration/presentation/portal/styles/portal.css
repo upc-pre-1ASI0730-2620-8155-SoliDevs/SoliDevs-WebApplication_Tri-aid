@@ -50,7 +50,8 @@
 
 /* ── Línea de tiempo: la línea atraviesa y une los círculos ── */
 .pp-tl { position: relative; display: grid; margin-top: 6px; }
-.pp-tl::before { content: ""; position: absolute; left: 10px; top: 21px; bottom: 21px; width: 2px; background: #b8c5bc; }
+.pp-tl-step::before { content: ""; position: absolute; left: 10px; top: 21px; bottom: -21px; width: 2px; background: #b8c5bc; }
+.pp-tl-step:last-child::before { display: none; }
 .pp-tl-step { position: relative; display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: start; padding: 10px 0; }
 .pp-tl-step__d { position: relative; z-index: 1; width: 22px; height: 22px; border-radius: 50%; background: var(--ta-surface); border: 2px solid #b8c5bc; display: grid; place-items: center; }
 .pp-tl-step--done .pp-tl-step__d { background: var(--ta-brand); border-color: var(--ta-brand); }

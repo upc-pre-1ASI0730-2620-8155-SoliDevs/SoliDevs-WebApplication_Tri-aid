@@ -74,14 +74,14 @@ async function loadVisitFacts() {
       facts.set(String(v.id), {
         level: l ? { code: l.code, name: t('triage.level.' + l.code + '.name'), color: l.color } : null,
         specialty: r?.specialty || null,
-        outcome: v.state === 'Attended' || String(v.state).toLowerCase() === 'attended' ? 'attended' : r ? 'referred' : (c ? 'classified' : 'waiting')
+        outcome: r ? 'referred' : (c ? 'classified' : 'waiting')
       })
     }
     visitFacts.value = facts
   } catch (e) { console.error(e) }
 }
 watch(visits, loadVisitFacts, { immediate: true })
-const outcomeLabel = o => ({ attended: t('pf.hist.outcomeAttended'), referred: t('pf.hist.outcomeReferred'), classified: t('pf.hist.outcomeClassified'), waiting: t('pf.hist.outcomeWaiting') })[o] || ''
+const outcomeLabel = o => ({ referred: t('pf.hist.outcomeReferred'), classified: t('pf.hist.outcomeClassified'), waiting: t('pf.hist.outcomeWaiting') })[o] || ''
 
 /* ---------- Tabs ---------- */
 // A freshly registered patient arrives with its one-time portal code: open the
@@ -223,7 +223,6 @@ function onVitalsConfirmed() {
 .fi-visit__muted{color:var(--ta-muted)}
 .fi-visit__outcome{margin-left:auto;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:#eef0f2;color:var(--ta-muted)}
 .fi-visit__outcome.is-referred{background:#e8f3ec;color:var(--ta-brand)}
-.fi-visit__outcome.is-attended{background:#e8f3ec;color:var(--ta-brand)}
 .fi-visit__outcome.is-classified{background:#fff4e5;color:#b45309}
 .fi-visits span{color:var(--ta-muted)}
 
