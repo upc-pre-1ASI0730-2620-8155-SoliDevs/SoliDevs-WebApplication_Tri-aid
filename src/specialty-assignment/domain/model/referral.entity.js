@@ -8,7 +8,6 @@ export const ReferralState = {
   Referred: 'Referred',
   Reassigned: 'Reassigned',
   InAttention: 'InAttention',
-  Attended: 'Attended'
 }
 
 export class Referral {

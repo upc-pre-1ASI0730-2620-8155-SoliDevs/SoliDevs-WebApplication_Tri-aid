@@ -205,7 +205,6 @@
       "firstVisit": "Es la primera visita de este paciente en la institución.",
       "current": "Visita actual",
       "noLevel": "Sin clasificar",
-      "outcomeAttended": "Atendido",
       "outcomeReferred": "Derivado",
       "outcomeClassified": "Clasificado",
       "outcomeWaiting": "En espera"
@@ -409,9 +408,7 @@
       "note": "Anótalo o entrégaselo ahora: por seguridad no volverá a mostrarse. Si lo pierde, genera uno nuevo desde la ficha del paciente.",
       "go": "Entendido, abrir ficha",
       "copy": "Copiar código",
-      "copied": "Copiado",
-      "qr": "QR de admisión",
-      "qrHint": "Admisión lo escanea para abrir la ficha del paciente."
+      "copied": "Copiado"
     }
   },
   "sex": {
@@ -849,15 +846,12 @@
       "vitals": "Mis signos vitales · solo lectura",
       "noVitals": "Aún no se registraron signos vitales.",
       "myData": "Mis datos",
-      "readOnly": "Los datos no pueden editarse desde el portal. Acude a admisión para cualquier corrección.",
-      "attendedTitle": "Fuiste atendida",
-      "attendedSub": "Tu atención en {specialty} terminó. Si el personal te dio indicaciones, síguelas y vuelve a casa."
+      "readOnly": "Los datos no pueden editarse desde el portal. Acude a admisión para cualquier corrección."
     },
     "state": {
       "waiting": "En espera",
       "triage": "En triaje",
-      "referred": "Derivado",
-      "attended": "Atendido"
+      "referred": "Derivado"
     },
     "level": {
       "resuscitation": {
@@ -900,8 +894,6 @@
       "prioritySub": "Confirmada por triaje",
       "waiting": "Esperando consulta",
       "waitingSub": "Te llamarán por nombre",
-      "care": "Atención",
-      "careSub": "En el consultorio",
       "now": "ahora",
       "referral": "Derivación"
     },
@@ -927,11 +919,7 @@
       "whereToGo": "A dónde ir cuando te llamen",
       "whereToGoText": "Consultorio {room}. Lleva tu comprobante con el código QR.",
       "meaning": "Qué significa la prioridad {level}",
-      "autoRefresh": "Si el tiempo estimado cambia, esta pantalla se actualiza sola.",
-      "doneKicker": "Atención completada",
-      "doneTitle": "Ya fuiste atendida en {specialty}",
-      "doneSub": "Ya no estás en la cola. Gracias por usar Tri-Aid.",
-      "doneVoucher": "Tu comprobante sigue disponible en la pestaña Comprobante por si lo necesitas para un control posterior."
+      "autoRefresh": "Si el tiempo estimado cambia, esta pantalla se actualiza sola."
     },
     "voucher": {
       "title": "Tu derivación",
