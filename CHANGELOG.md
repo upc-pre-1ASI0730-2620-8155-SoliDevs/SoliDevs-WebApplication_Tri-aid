@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.16.0] - 2026-11-28
+
+### Changed
+- The patient portal care timeline now ends when the patient is referred to a specialty: the handoff to the consultation is the last step, and the status and turn screens describe the referral as the current stage. The visit history of the patient file reports the referral as the outcome of each visit.
+- The dialog shown after registering a patient presents only the portal access code; the referral voucher keeps the only QR of the flow.
+
 ## [3.15.0] - 2026-11-28
 
 ### Changed
