@@ -102,7 +102,9 @@ async function refer() {
   referring.value = true
   const r = await service.refer(id, {
     specialtyRef: selectedSpecialty.value || suggestedSpecialty.value,
-    symptom: `${selectedSymptom.value.id} — ${selectedSymptom.value.es}`
+    symptom: `${selectedSymptom.value.id} — ${selectedSymptom.value.es}`,
+    // A specialty other than the suggested one travels with the staff's justification (US32).
+    reason: changed.value ? chgReason.value.trim() : null
   }, age.value)
   referring.value = false
   if (!r.ok) { notify({ type: 'error', title: t(r.error) }); return }
