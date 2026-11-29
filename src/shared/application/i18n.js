@@ -15,8 +15,7 @@ export const i18n = createI18n({
   fallbackLocale: 'en',
   missingWarn: false,
   fallbackWarn: false,
-  messages: { en, es },
-  messageResolver: (obj, path) => obj[path] ?? null
+  messages: { en, es }
 })
 
 export const locale = i18n.global.locale

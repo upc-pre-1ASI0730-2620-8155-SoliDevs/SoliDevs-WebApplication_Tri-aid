@@ -5,6 +5,167 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [4.0.0] - 2026-11-28
+
+Stable release of the web application: the full emergency triage flow from admission to the patient portal.
+
+### Added
+- Patient portal (status, live queue turn, voucher with QR) and the admission voucher scanner.
+- Incidents center: one incident per patient, acknowledge and escalate to Trauma Shock.
+- Staff sign-in with JWT, staff accounts with roles and shifts, institution registration with plans and trial.
+- Referral voucher delivered by e-mail.
+- Institution isolation: every institution only sees its own patients, episodes, referrals and incidents.
+
+- Visit history in the patient file shows every visit with its triage level, specialty and outcome.
+- Voucher dialog adapted to phones (two columns, centered QR) and the referral actions stack on small screens.
+- Every request carries the UI language (`Accept-Language`), so backend errors arrive in Spanish or English.
+- Incidents are stored with language-neutral keys and shown in the UI language; locale catalogs are nested by module.
+- Mobile sidebar: the menu scrolls on its own and the account block stays visible; "Incidentes" in Spanish copy.
+
+### Changed
+- The portal lives inside the Patient Registration and IAM contexts instead of its own folder (3.15.0).
+- The patient portal care timeline ends at the specialty handoff, and the registration dialog presents only the portal access code (3.16.0).
+- Only the Essential and Professional plans are offered (the Institutional plan is gone); the trial shows its renewal date.
+- Alerting became the Incidents bounded context; incidents endpoint moved to `/incidents`.
+- Redesigned panel, patients and staff lists, reports with the NT-158 chart, status skeletons while loading.
+
+## [3.16.0] - 2026-11-28
+
+### Changed
+- The patient portal care timeline now ends when the patient is referred to a specialty: the handoff to the consultation is the last step, and the status and turn screens describe the referral as the current stage. The visit history of the patient file reports the referral as the outcome of each visit.
+- The dialog shown after registering a patient presents only the portal access code; the referral voucher keeps the only QR of the flow.
+
+## [3.15.0] - 2026-11-28
+
+### Changed
+- BREAKING: the patient portal is no longer a separate `patient-portal` folder. It is the read-only face of the Patient Registration context (`presentation/portal`) and patients sign in through IAM (`IamApi.signInPatient`, session store in `iam/application`), mirroring the backend where `PatientPortal/` lives inside PatientRegistration and authentication is owned by Iam. No behavior changes.
+
+## [3.14.0] - 2026-11-28
+
+### Changed
+- Locale catalogs are nested by screen or module (`categories.title`) and vue-i18n resolves them natively; the custom message resolver is gone. Three keys that collided with a nested branch were renamed.
+
+## [3.13.0] - 2026-11-28
+
+### Added
+- Every API request carries the UI language (`Accept-Language`), so error messages from the backend arrive in Spanish or English accordingly.
+
+## [3.12.0] - 2026-11-28
+
+### Fixed
+- Incidents are stored with language-neutral keys and shown in the UI language in the incidents center, the notification bell and the reports, instead of keeping the Spanish text they were created with.
+
+## [3.11.0] - 2026-11-28
+
+### Added
+- The patient file's visit history shows each visit with its triage level, referral specialty and outcome, highlights the current visit and notes a first visit.
+
+### Fixed
+- The devices view shows instrument names in the UI language.
+- Spanish copy says "incidentes" throughout the incidents center, bell, reports and login.
+- On phones the referral actions stack inside the card, and the sidebar menu scrolls on its own while the account block and sign-out stay pinned above the system and browser bars.
+
+
+## [3.10.0] - 2026-11-28
+
+### Added
+- The referral voucher can be sent by e-mail from the voucher dialog. If the patient has no e-mail on file the dialog asks for one, and then whether to link that address to the patient's account; the server delivers the message with the QR through Resend.
+
+### Changed
+- The voucher dialog keeps patient, episode, specialty and room in two columns and centers the QR on phones.
+
+
+## [3.9.0] - 2026-11-28
+
+### Added
+- Patients and episodes carry their institution; each institution only sees its own patients, episodes, classifications, referrals and incidents, and its queue positions.
+
+### Fixed
+- The subscription page shows the trial renewal date instead of "Invalid Date"; the staff voucher shows the episode code; readings cannot be confirmed with empty values; the referral view queue uses the same tiles as the panel.
+
+### Changed
+- Only the Essential and Professional plans are offered; the Institutional plan is gone and Professional no longer mentions multiple sites.
+
+
+## [3.8.0] - 2026-11-28
+
+### Added
+- The issued portal code dialog plays a GSAP sequence (badge pop, cascading copy, code flipping in tile by tile), shows the admission QR that the staff scanner resolves, and has a copy button.
+- The patient portal shows a message with a retry button when the overview cannot be loaded, and returns to the sign-in when the session expired.
+
+### Changed
+- The specialty waiting queue on the panel is an even grid of tiles; the suggestion button and tag no longer carry the sparkle icon.
+- The plan step of the staff registration centers its single button, and the institutional plan lists incident reports and audit instead of multi-site management.
+
+### Fixed
+- Spanish copy: the devices hint, the profile role and shift, the staff form options and the triage reason when no urgency criterion applies.
+- The patient portal works while a staff session is open in the same browser: the staff token no longer replaces the patient token.
+- The patient file always offers a new access code and tells the staff to regenerate it when the patient reports it no longer works.
+
+## [3.7.0] - 2026-11-28
+
+### Fixed
+- Approving the triage suggestion stays approved when leaving and re-entering the view; the suggestion is only recalculated when the vital signs change the level.
+- The patient file shows the confirmed level; before, it read the classification answer as a list and always saw none.
+
+### Changed
+- Status chips on the panel, patients, reports and the patient file show a skeleton until classifications and referrals have loaded instead of flashing intermediate states; the panel loads its sources in parallel.
+
+## [3.6.0] - 2026-11-27
+
+### Fixed
+- Escalating an incident moves the patient's referral to Trauma Shock (also when a triage referral already existed), raises one incident per patient listing every altered vital sign and the triage priority, is offered once per patient and plays the closing tick animation.
+- The closed filter hides escalated cards as well as resolved ones, and an episode keeps a single open incident.
+- Referrals created before tenancy (no institution) stay visible in the panel, patients and reports; referral resources send the episode id as the API expects.
+- The out-of-range notice shows the blood pressure as one value instead of a raw label per reading.
+
+## [3.5.0] - 2026-11-26
+
+### Added
+- **Patient portal:** sign-in, my status, my turn and my voucher views with a tabbed layout, session guard, Spanish/English copy and a 45-second live queue poll.
+- **Voucher QR:** the referral voucher renders a real scannable QR carrying the sealed token, with PNG download for the patient and the staff.
+- **Voucher scanner:** the admission desk scans the voucher with the camera or an uploaded image and opens the patient file directly.
+- **Staff sign-in:** the staff logs in against the API and every request carries the real JWT.
+- Reports: NT-158 level distribution chart, each report source loaded independently.
+
+### Changed
+- Personal is laid out as a searchable list like Pacientes, with localized role and shift chips.
+- Monitor-paper grid background across the staff shell and the patient portal; issued-code dialog animated with the shared modal motion.
+- Incidents endpoint moved to `/incidents` to follow the renamed bounded context.
+
+### Fixed
+- Registration and dialog rendering (single root under the router transition), referral lookup through the episode endpoint, panel counts derived from live referrals, and responsive spacing on Pacientes and the episodes list.
+
+## [3.4.0] - 2026-11-22
+
+### Changed
+- **Breaking — Bounded context rename (Alerting → Incidents):** aligned with the `feature/incident-refactor` branch of the TriAid Platform API.
+  - Folder `src/alerting` → `src/incidents`; `Alert` → `Incident`, `AlertingApi` → `IncidentsApi`, `AlertingService` → `IncidentsService`, `alertStore` → `incidentStore`, `pushAlerts` → `pushIncidents`.
+  - Route `/alerting` → `/incidents`; endpoint path `VITE_ALERTS_ENDPOINT_PATH` → `VITE_INCIDENTS_ENDPOINT_PATH="/incidents"`.
+  - UI vocabulary: i18n keys `alerting.*` → `incidents.*`, `nav.alerts` → `nav.incidents`, `reports.mAlerts`/`alertLog`/`noAlerts` → `mIncidents`/`incidentLog`/`noIncidents`; every visible text now reads "Incidencias" / "Incidents" (nav, bell, center, reports, login, suspended, plan features).
+  - View and store variables renamed (`activeAlerts` → `activeIncidents`, `displayAlerts` → `displayIncidents`, `acknowledgeAlert` → `acknowledgeIncident`, `playAlertSound` → `playIncidentSound`, `alerts` → `incidents` in reports).
+
+## [3.3.0] - 2026-11-21
+
+### Fixed
+- Acknowledge failures on escalated incidents are reported to the user.
+
+## [3.2.0] - 2026-11-21
+
+### Added
+- Patient list marks each patient as classified or referred from the persisted classifications and referrals.
+- Reports: referral status in the care log, UTC-safe cycle time and translated severity in the alert log.
+
+## [3.1.0] - 2026-11-21
+
+### Added
+- Registration shows a "waking up the server" notice when the API takes long to answer.
+
+### Fixed
+- The trial subscription is created with its renewal date and grace period.
+
 ## [3.0.0] - 2026-11-12
 
 ### Added

@@ -222,7 +222,7 @@ function animateReject() {
               <b class="rg__plan__name">{{ planName(p) }}</b>
               <span class="rg__plan__for">{{ planFor(p) }}</span>
               <span class="rg__plan__price">
-                {{ p.priceFor(cycle) === 0 ? t('plan.institutional.price') : `S/ ${p.priceFor(cycle)}` }}<small>/{{ t(cycle === 'annual' ? 'subscription.perYear' : 'subscription.perMonth') }}</small>
+                {{ `S/ ${p.priceFor(cycle)}` }}<small>/{{ t(cycle === 'annual' ? 'subscription.perYear' : 'subscription.perMonth') }}</small>
               </span>
               <ul class="rg__plan__feats">
                 <li v-for="(f, fi) in p.features" :key="f">{{ planFeat(p, fi) }}</li>
@@ -232,7 +232,7 @@ function animateReject() {
 
           <p class="rg__trial"><i class="pi pi-gift"></i>{{ t('register.trialNote2') }}</p>
 
-          <div class="rg__nav">
+          <div class="rg__nav rg__nav--solo">
             <button type="button" class="btn btn--ghost" :disabled="true" style="visibility:hidden">{{ t('register.back') }}</button>
             <button class="btn" :disabled="!step2Valid">{{ t('register.nextAccount') }}</button>
           </div>
@@ -359,7 +359,7 @@ function animateReject() {
 .rg__cycle button.on{background:var(--ta-brand);color:#fff}
 .rg__cycle em{font-style:normal;font-size:.68rem;background:rgba(255,255,255,.25);border-radius:999px;padding:2px 8px}
 .rg__cycle button:not(.on) em{background:#e3f6ea;color:var(--ta-brand)}
-.rg__plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:18px;align-items:stretch}
+.rg__plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,320px));justify-content:center;gap:20px;margin-bottom:18px;align-items:stretch}
 .rg__plan{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--ta-surface);border:1px solid var(--ta-line);border-radius:16px;padding:18px 18px;cursor:pointer;font:inherit;text-align:left;color:var(--ta-text);transition:transform .25s ease,box-shadow .25s ease}
 .rg__plan:hover{transform:translateY(-6px);box-shadow:0 14px 34px rgba(10,34,26,.12)}
 .rg__plan.sel{border:2px solid var(--ta-brand)}
@@ -383,6 +383,9 @@ function animateReject() {
 .rg__sumrow--total b{font-size:1rem}
 .rg__nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
 .rg__nav .btn{flex:1}
+/* First step has no back action: the single button sits centered under the trial note. */
+.rg__nav--solo{justify-content:center}
+.rg__nav--solo .btn--ghost{flex:0 0 auto;width:0;min-width:0;padding:0;border:0}
 .rg__note{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:.78rem;color:var(--ta-muted)}
 .rg__reject{display:flex;gap:8px;align-items:center;font-size:.82rem;color:var(--ta-muted);cursor:pointer;margin-top:12px}
 .rg__trial{display:flex;align-items:center;gap:8px;justify-content:center;margin:10px 0 0;font-size:.8rem;color:var(--ta-brand);font-weight:600}

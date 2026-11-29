@@ -1,16 +1,41 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { store, ageOf, fmtDateTime } from '../../application/patient-store.js'
 import { docLabel } from '../../application/document-types.js'
 import { t, sexLabel } from '../../../shared/application/i18n.js'
+import { TriageApi } from '../../../triage-classification/infrastructure/triage-api.js'
+import { SpecialtyAssignmentApi } from '../../../specialty-assignment/infrastructure/specialty-assignment-api.js'
+import VoucherScanner from '../../../shared/presentation/components/voucher-scanner.vue'
 
 const q = ref('')
+const triageApi = new TriageApi()
+const specialtyApi = new SpecialtyAssignmentApi()
+
+// Episodes with a confirmed classification and episodes already referred
+// to a specialty, loaded once so every row can show its triage status.
+const confirmedEpisodes = ref(new Set())
+const referredEpisodes = ref(new Set())
+const scannerOpen = ref(false)
+const ready = ref(false)
+
+onMounted(async () => {
+  try {
+    const [rc, rr] = await Promise.all([triageApi.getClassifications(), specialtyApi.getReferrals()])
+    confirmedEpisodes.value = new Set((rc.data || []).filter(c => c.state === 'Confirmed').map(c => String(c.episodeId)))
+    referredEpisodes.value = new Set((rr.data || []).map(r => String(r.episodeId)))
+  } catch (e) { console.error(e) } finally { ready.value = true }
+})
 
 const rows = computed(() => {
   const map = new Map()
   for (const e of store.episodes) {
     const r = map.get(e.key)
-    if (r) { r.visits++; r.last = e } else map.set(e.key, { key: e.key, visits: 1, last: e })
+    const row = r || { key: e.key, visits: 0, last: e }
+    row.visits++
+    row.last = e
+    row.referred = referredEpisodes.value.has(String(e.id))
+    row.confirmed = confirmedEpisodes.value.has(String(e.id))
+    if (!r) map.set(e.key, row)
   }
   return [...map.values()].sort((a, b) => b.last.arrival.localeCompare(a.last.arrival))
 })
@@ -38,7 +63,10 @@ const fullName = p => `${p.surnames}, ${p.names}`
           <h3 class="ta-h">{{ t('nav.patients') }}</h3>
           <p class="ta-sub">{{ count }}</p>
         </div>
-        <router-link to="/patient-registration/new" class="ta-btn"><i class="pi pi-plus"></i>{{ t('pl.new') }}</router-link>
+        <div class="pl-actions">
+          <button class="ta-btn ta-btn--ghost" type="button" @click="scannerOpen = true"><i class="pi pi-qrcode"></i>{{ t('pl.scan') }}</button>
+          <router-link to="/patient-registration/new" class="ta-btn"><i class="pi pi-plus"></i>{{ t('pl.new') }}</router-link>
+        </div>
       </div>
 
       <div v-if="rows.length" class="pl-search">
@@ -59,9 +87,9 @@ const fullName = p => `${p.surnames}, ${p.names}`
           </div>
           <span class="pl-visits">{{ visitsText(r.visits) }}</span>
           <span class="pl-meta">
-            <span v-if="r.last.classifiedLevelCode" class="pl-lv" :style="{ background: r.last.classifiedLevelColor }">{{ r.last.classifiedLevelCode }}</span>
-            <span class="pl-st" :class="{ ok: r.last.referred, warn: r.last.confirmed && !r.last.referred }">
-              {{ r.last.referred ? t('pl.status.referred') : (r.last.confirmed ? t('pl.status.toRefer') : t('pl.status.pending')) }}
+            <span v-if="!ready" class="ta-skel" aria-hidden="true"></span>
+            <span v-else class="pl-st" :class="{ ok: r.referred, warn: r.confirmed && !r.referred }">
+              {{ r.referred ? t('pl.status.referred') : (r.confirmed ? t('pl.status.toRefer') : t('pl.status.pending')) }}
             </span>
           </span>
           <i class="pi pi-angle-right pl-go"></i>
@@ -70,16 +98,19 @@ const fullName = p => `${p.surnames}, ${p.names}`
 
       <div v-else class="pl-empty">
         <i class="pi pi-users"></i>
-        <b>{{ rows.length ? t('pl.noResults') : t('pl.empty') }}</b>
+        <b>{{ rows.length ? t('pl.noResultsTitle') : t('pl.emptyTitle') }}</b>
         <p>{{ rows.length ? t('pl.noResults.hint') : t('pl.empty.hint') }}</p>
       </div>
     </section>
+
+    <VoucherScanner v-if="scannerOpen" @close="scannerOpen = false" />
   </div>
 </template>
 
 <style>
 .pl-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
 .pl-top .ta-btn{text-decoration:none}
+.pl-actions{display:flex;gap:8px}
 .pl-search{position:relative;margin-bottom:14px}
 .pl-search i{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--ta-muted);pointer-events:none}
 .pl-search .ta-input{padding-left:36px}
@@ -106,5 +137,5 @@ const fullName = p => `${p.surnames}, ${p.names}`
 .pl-empty b{font-size:14px;font-weight:600}
 .pl-empty p{margin:0 0 10px;font-size:12px;color:var(--ta-muted)}
 .pl-empty .ta-btn{text-decoration:none}
-@media(max-width:760px){.pl-row{grid-template-columns:36px minmax(0,1fr) 14px}.pl-ep,.pl-visits,.pl-meta{display:none}.pl-top{flex-direction:column;align-items:stretch}.pl-top .ta-btn{width:100%}}
+@media(max-width:760px){.pl-row{grid-template-columns:36px minmax(0,1fr) 14px}.pl-ep,.pl-visits,.pl-meta{display:none}.pl-top{flex-direction:column;align-items:stretch;gap:12px}.pl-actions{flex-direction:row;gap:8px}.pl-actions .ta-btn{flex:1;padding-left:10px;padding-right:10px;font-size:12px}.pl-search{margin-top:14px}}
 </style>

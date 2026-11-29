@@ -4,28 +4,36 @@ import { store, fmtTime } from '../../../patient-registration/application/patien
 import { TriageApi } from '../../../triage-classification/infrastructure/triage-api.js'
 import { ClassificationAssembler } from '../../../triage-classification/infrastructure/classification.assembler.js'
 import { levelByCode } from '../../../shared/domain/shared-kernel/triage-level.js'
-import { AlertingService } from '../../../alerting/infrastructure/alerting.service.js'
+import LevelDistributionChart from '../components/level-distribution-chart.vue'
+import { IncidentsService } from '../../../incidents/infrastructure/incidents.service.js'
+import { incidentSign, incidentValue } from '../../../incidents/domain/services/incident-presentation.js'
 import { SpecialtyAssignmentApi } from '../../../specialty-assignment/infrastructure/specialty-assignment-api.js'
 import { t } from '../../../shared/application/i18n.js'
 
 const triageApi = new TriageApi()
 const specialtyApi = new SpecialtyAssignmentApi()
-const alertingService = new AlertingService()
+const incidentsService = new IncidentsService()
 
 const fromDate = ref('')
 const toDate = ref('')
 const episodes = ref([])
 const classifications = ref([])
-const alerts = ref([])
+const incidents = ref([])
+const referrals = ref([])
+const ready = ref(false)
 const queues = ref([])
 
 onMounted(async () => {
-  try {
-    const [rc, ra] = await Promise.all([triageApi.getClassifications(), alertingService.getAudit()])
-    classifications.value = (rc.data || []).map(c => ({ ...c, levelInfo: levelByCode(c.level?.split('_')[0]) }))
-    alerts.value = ra.data || []
-  } catch (e) { console.error(e) }
+  // Each source loads on its own: one failing endpoint (for example the incidents
+  // audit before the backend exposes it) must not leave the whole report empty.
+  const load = async (fn, apply) => { try { apply(await fn()) } catch (e) { console.error(e) } }
+  await Promise.all([
+    load(() => triageApi.getClassifications(), rc => { classifications.value = (rc.data || []).map(c => ({ ...c, levelInfo: levelByCode(c.level?.split('_')[0]) })) }),
+    load(() => incidentsService.getAudit(), ra => { incidents.value = ra.data || [] }),
+    load(() => specialtyApi.getReferrals(), rr => { referrals.value = rr.data || [] })
+  ])
   episodes.value = [...store.episodes]
+  ready.value = true
   try {
     const rs = await specialtyApi.getSpecialties()
     queues.value = rs.data || []
@@ -40,10 +48,15 @@ const inRangeEpisodes = computed(() => episodes.value.filter(e => {
 }))
 
 const careLog = computed(() => inRangeEpisodes.value.map(e => {
-  const c = classifications.value.find(c => c.episodeId === e.id)
+  // The API returns episodeId as a string; the episode id is a number.
+  const c = classifications.value.find(c => String(c.episodeId) === String(e.id))
   const l = c ? levelByCode(c.level?.split('_')[0]) : null
-  const arrival = new Date(e.arrival)
-  const end = c?.confirmedAt ? new Date(c.confirmedAt) : null
+  const referred = referrals.value.some(r => String(r.episodeId) === String(e.id))
+  // The API returns ArrivalTime and ConfirmedAt as UTC without an offset;
+  // mark them as UTC so the browser computes the right elapsed time.
+  const asUtc = v => (/Z$|[+-]\d{2}:\d{2}$/.test(v) ? v : `${v}Z`)
+  const arrival = new Date(asUtc(e.arrival))
+  const end = c?.confirmedAt ? new Date(asUtc(c.confirmedAt)) : null
   const cycle = end ? Math.max(0, Math.round((end - arrival) / 60000)) : null
   return {
     id: e.id,
@@ -52,12 +65,13 @@ const careLog = computed(() => inRangeEpisodes.value.map(e => {
     date: String(e.arrival).slice(0, 10),
     level: l?.code || null,
     levelColor: l?.color || null,
-    confirmed: !!c?.isConfirmed,
+    confirmed: c?.state === 'Confirmed',
+    referred,
     cycle
   }
 }).sort((a, b) => (a.date + a.arrivalTime).localeCompare(b.date + b.arrivalTime)))
 
-const alertsInRange = computed(() => alerts.value.filter(a => {
+const incidentsInRange = computed(() => incidents.value.filter(a => {
   const d = String(a.createdAt).slice(0, 10)
   if (fromDate.value && d < fromDate.value) return false
   if (toDate.value && d > toDate.value) return false
@@ -74,7 +88,7 @@ const metrics = computed(() => {
     critical: classified.filter(x => x.level === 'I' || x.level === 'II').length,
     avgCycle: cycles.length ? Math.round(cycles.reduce((a, b) => a + b, 0) / cycles.length) : null,
     maxCycle: cycles.length ? Math.max(...cycles) : null,
-    alerts: alertsInRange.value.length
+    incidents: incidentsInRange.value.length
   }
 })
 </script>
@@ -97,10 +111,11 @@ const metrics = computed(() => {
       <div class="rp-stat"><b>{{ metrics.admissions }}</b><span>{{ t('reports.mAdmissions') }}</span></div>
       <div class="rp-stat"><b>{{ metrics.classified }}</b><span>{{ t('reports.mClassified') }}</span></div>
       <div class="rp-stat crit"><b>{{ metrics.critical }}</b><span>{{ t('reports.mCritical') }}</span></div>
-      <div class="rp-stat"><b>{{ metrics.alerts }}</b><span>{{ t('reports.mAlerts') }}</span></div>
+      <div class="rp-stat"><b>{{ metrics.incidents }}</b><span>{{ t('reports.mIncidents') }}</span></div>
       <div class="rp-stat"><b>{{ metrics.avgCycle === null ? '—' : metrics.avgCycle + ' min' }}</b><span>{{ t('reports.mAvgCycle') }}</span></div>
-      <div class="rp-stat"><b>{{ metrics.maxCycle === null ? '—' : metrics.maxCycle + ' min' }}</b><span>{{ t('reports.mMaxCycle') }}</span></div>
     </section>
+
+    <LevelDistributionChart :log="careLog" />
 
     <section class="ta-card rp-card">
       <h3 class="ta-h">{{ t('reports.logTitle') }}</h3>
@@ -128,8 +143,9 @@ const metrics = computed(() => {
               <span v-else class="rp-nolv">{{ t('reports.noLevel') }}</span>
             </td>
             <td>
-              <span class="rp-st" :class="{ ok: e.confirmed }">
-                {{ e.confirmed ? t('reports.stConfirmed') : t('reports.stPending') }}
+              <span v-if="!ready" class="ta-skel" aria-hidden="true"></span>
+              <span v-else class="rp-st" :class="{ ok: e.confirmed || e.referred }">
+                {{ e.referred ? t('reports.stReferred') : (e.confirmed ? t('reports.stConfirmed') : t('reports.stPending')) }}
               </span>
             </td>
             <td>{{ e.cycle === null ? '—' : e.cycle + ' min' }}</td>
@@ -143,7 +159,7 @@ const metrics = computed(() => {
     </section>
 
     <section class="ta-card rp-card">
-      <h3 class="ta-h">{{ t('reports.alertLog') }}</h3>
+      <h3 class="ta-h">{{ t('reports.incidentLog') }}</h3>
       <div class="rp-twrap">
       <table class="rp-table">
         <thead>
@@ -156,15 +172,15 @@ const metrics = computed(() => {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(a, i) in alertsInRange" :key="i">
+          <tr v-for="(a, i) in incidentsInRange" :key="i">
             <td class="rp-ep">{{ a.time }}</td>
             <td class="rp-patient">{{ a.patientName }}</td>
-            <td>{{ a.vitalSign }}</td>
-            <td>{{ a.value }}</td>
-            <td><span class="rp-sev" :class="'sev--' + a.severity">{{ a.severity }}</span></td>
+            <td>{{ incidentSign(a) }}</td>
+            <td>{{ incidentValue(a) }}</td>
+            <td><span class="rp-sev" :class="'sev--' + a.severity">{{ t('reports.sev.' + a.severity) }}</span></td>
           </tr>
-          <tr v-if="!alertsInRange.length">
-            <td colspan="5" class="rp-empty">{{ t('reports.noAlerts') }}</td>
+          <tr v-if="!incidentsInRange.length">
+            <td colspan="5" class="rp-empty">{{ t('reports.noIncidents') }}</td>
           </tr>
         </tbody>
       </table>

@@ -6,8 +6,10 @@ import { docLabel } from '../../application/document-types.js'
 import { t, sexLabel } from '../../../shared/application/i18n.js'
 import { levelByCode } from '../../../shared/domain/shared-kernel/triage-level.js'
 import { TriageApi } from '../../../triage-classification/infrastructure/triage-api.js'
-import { ClassificationAssembler } from '../../../triage-classification/infrastructure/classification.assembler.js'
+import { TriageClassificationService } from '../../../triage-classification/infrastructure/triage-classification.service.js'
 import { SpecialtyAssignmentApi } from '../../../specialty-assignment/infrastructure/specialty-assignment-api.js'
+import { PatientRegistrationApi } from '../../infrastructure/patient-registration-api.js'
+import { notify } from '../../../shared/application/toast-store.js'
 import VitalsPanel from '../../../vital-signs-capture/presentation/components/vitals-panel.vue'
 
 const route = useRoute()
@@ -17,6 +19,24 @@ const ep = computed(() => findEpisode(id))
 if (!ep.value) router.replace('/patient-registration')
 
 const p = computed(() => ep.value.patient)
+
+// Portal access: the API only returns the plain code on creation and on regeneration.
+const regenerating = ref(false)
+const patientApi = new PatientRegistrationApi()
+async function regeneratePortalCode() {
+  if (regenerating.value || !p.value?.id) return
+  regenerating.value = true
+  try {
+    const r = await patientApi.enablePortal(p.value.id, { email: p.value.email || null })
+    p.value.portalPassword = r.data?.accessCode || null
+    p.value.portalEnabled = true
+    notify({ type: 'success', title: t('pf.portal.title'), detail: t('pf.portal.regenerated') })
+  } catch (e) {
+    notify({ type: 'error', title: t('rg.e.save'), detail: e.response?.data?.message })
+  } finally {
+    regenerating.value = false
+  }
+}
 const initials = computed(() => ((p.value.names[0] || '') + (p.value.surnames[0] || '')).toUpperCase())
 const fullName = computed(() => `${p.value.surnames}, ${p.value.names}`)
 const meta = computed(() => [
@@ -37,9 +57,36 @@ const rows = computed(() => [
   [t('pf.r.address'), p.value.address]
 ])
 const visits = computed(() => store.episodes.filter(e => e.key === ep.value.key).slice().reverse())
+// What happened on each visit: triage level, referral and outcome, resolved from the
+// classifications and referrals already loaded for the flow state.
+const visitFacts = ref(new Map())
+async function loadVisitFacts() {
+  const list = visits.value
+  if (!list.length) return
+  try {
+    const [rc, rr] = await Promise.all([new TriageApi().getClassifications(), new SpecialtyAssignmentApi().getReferrals()])
+    const cls = new Map((rc.data || []).map(c => [String(c.episodeId), c]))
+    const refs = new Map((rr.data || []).map(r => [String(r.episodeId), r]))
+    const facts = new Map()
+    for (const v of list) {
+      const c = cls.get(String(v.id)); const l = c?.level ? levelByCode(String(c.level).split('_')[0]) : null
+      const r = refs.get(String(v.id))
+      facts.set(String(v.id), {
+        level: l ? { code: l.code, name: t('triage.level.' + l.code + '.name'), color: l.color } : null,
+        specialty: r?.specialty || null,
+        outcome: r ? 'referred' : (c ? 'classified' : 'waiting')
+      })
+    }
+    visitFacts.value = facts
+  } catch (e) { console.error(e) }
+}
+watch(visits, loadVisitFacts, { immediate: true })
+const outcomeLabel = o => ({ referred: t('pf.hist.outcomeReferred'), classified: t('pf.hist.outcomeClassified'), waiting: t('pf.hist.outcomeWaiting') })[o] || ''
 
 /* ---------- Tabs ---------- */
-const tab = ref('vitals')
+// A freshly registered patient arrives with its one-time portal code: open the
+// data tab so admission sees it right away instead of the vitals panel.
+const tab = ref(p.value?.portalPassword ? 'data' : 'vitals')
 const tabsDef = computed(() => [
   { id: 'vitals', label: t('pf.tab.vitals') },
   { id: 'data', label: t('pf.tab.data') },
@@ -48,14 +95,15 @@ const tabsDef = computed(() => [
 
 /* ---------- Estado del flujo: clasificacion + derivacion ---------- */
 const classified = ref(null)
+const flowLoaded = ref(false)
 const classifiedConfirmed = ref(false)
 const referred = ref(false)
 
 async function loadFlowState() {
   if (!ep.value) return
   try {
-    const rc = await new TriageApi().getClassificationByEpisode(ep.value.id)
-    const c = ClassificationAssembler.toEntity((rc.data || [])[0] || null)
+    // The API answers with a single record (or a list on the legacy contract); the service accepts both.
+    const c = await new TriageClassificationService().findByEpisode(ep.value.id)
     if (c?.level) {
       const l = levelByCode(c.level.split('_')[0])
       classified.value = l ? { code: l.code, name: t('triage.level.' + l.code + '.name'), color: l.color } : null
@@ -63,7 +111,7 @@ async function loadFlowState() {
     } else { classified.value = null; classifiedConfirmed.value = false }
     const rr = await new SpecialtyAssignmentApi().getReferralsByEpisode(ep.value.id)
     referred.value = (rr.data || []).length > 0
-  } catch (e) { console.error(e) }
+  } catch (e) { console.error(e) } finally { flowLoaded.value = true }
 }
 
 onMounted(() => loadFlowState())
@@ -82,7 +130,8 @@ function onVitalsConfirmed() {
         <div class="fi-name">{{ fullName }}</div>
         <div class="fi-meta">{{ meta }}</div>
       </div>
-      <span class="fi-pill" :class="{ done: classified }" :style="classified ? { borderColor: classified.color, color: classified.color, background: classified.color + '1A' } : {}">
+      <span v-if="!flowLoaded" class="ta-skel" aria-hidden="true"></span>
+      <span v-else class="fi-pill" :class="{ done: classified }" :style="classified ? { borderColor: classified.color, color: classified.color, background: classified.color + '1A' } : {}">
         <template v-if="classified">{{ classified.code }} · {{ classified.name }}</template>
         <template v-else>{{ t('pf.unclassified') }}</template>
       </span>
@@ -103,23 +152,39 @@ function onVitalsConfirmed() {
         <dl class="fi-dl">
           <div v-for="r in rows" :key="r[0]"><dt>{{ r[0] }}</dt><dd>{{ r[1] }}</dd></div>
         </dl>
-        <div v-if="!p.sinDni && p.portalPassword" class="pf-portal">
+        <div v-if="!p.sinDni && p.portalEnabled" class="pf-portal">
           <h4 class="ta-h">{{ t('pf.portal.title') }}</h4>
-          <p class="ta-sub">{{ t('pf.portal.sub') }}</p>
+          <p class="ta-sub">{{ p.portalPassword ? t('pf.portal.sub') : t('pf.portal.subActive') }}</p>
           <dl class="fi-dl">
             <div><dt>DNI</dt><dd>{{ p.dni }}</dd></div>
-            <div><dt>{{ t('rg.email') }}</dt><dd>{{ p.portalEmail || '—' }}</dd></div>
-            <div><dt>{{ t('pf.portal.pass') }}</dt><dd class="pf-portal__pass">{{ p.portalPassword }}</dd></div>
+            <div><dt>{{ t('rg.email') }}</dt><dd>{{ p.email || '—' }}</dd></div>
+            <div v-if="p.portalPassword"><dt>{{ t('pf.portal.pass') }}</dt><dd class="pf-portal__pass">{{ p.portalPassword }}</dd></div>
           </dl>
-          <p class="pf-portal__note">{{ t('pf.portal.note') }}</p>
+          <p class="pf-portal__note">{{ p.portalPassword ? t('pf.portal.note') : t('pf.portal.noteActive') }}</p>
+          <button class="ta-btn ta-btn--ghost ta-btn--sm" type="button" :disabled="regenerating || !p.portalEnabled" @click="regeneratePortalCode">
+            <i class="pi pi-refresh"></i> {{ t('pf.portal.regenerate') }}
+          </button>
         </div>
       </section>
 
       <section v-else key="h" class="ta-card">
         <h3 class="ta-h">{{ t('pf.tab.history') }}</h3>
         <p class="ta-sub">{{ t('pf.hist.sub') }}</p>
+        <p v-if="visits.length <= 1" class="fi-visits-empty">{{ t('pf.hist.firstVisit') }}</p>
         <ul class="fi-visits">
-          <li v-for="v in visits" :key="v.id"><b>{{ v.id }}</b><span>{{ t('pf.hist.arrival', { dt: fmtDateTime(v.arrival) }) }}</span></li>
+          <li v-for="v in visits" :key="v.id" :class="{ current: String(v.id) === String(ep.id) }">
+            <div class="fi-visit__head">
+              <b>EP-{{ String(v.id).padStart(4, '0') }}</b>
+              <span>{{ t('pf.hist.arrival', { dt: fmtDateTime(v.arrival) }) }}</span>
+              <span v-if="String(v.id) === String(ep.id)" class="fi-visit__now">{{ t('pf.hist.current') }}</span>
+            </div>
+            <div class="fi-visit__facts">
+              <span v-if="visitFacts.get(String(v.id))?.level" class="fi-visit__level" :style="{ color: visitFacts.get(String(v.id)).level.color }">{{ visitFacts.get(String(v.id)).level.code }} · {{ visitFacts.get(String(v.id)).level.name }}</span>
+              <span v-else class="fi-visit__muted">{{ t('pf.hist.noLevel') }}</span>
+              <span v-if="visitFacts.get(String(v.id))?.specialty">→ {{ visitFacts.get(String(v.id)).specialty }}</span>
+              <span class="fi-visit__outcome" :class="'is-' + (visitFacts.get(String(v.id))?.outcome || 'waiting')">{{ outcomeLabel(visitFacts.get(String(v.id))?.outcome) }}</span>
+            </div>
+          </li>
         </ul>
       </section>
     </Transition>
@@ -148,6 +213,17 @@ function onVitalsConfirmed() {
 .fi-visits{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .fi-visits li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--ta-line);border-radius:10px;background:#fff;font-size:12px}
 .fi-visits b{font-family:var(--ta-mono);font-weight:500}
+.fi-visits-empty{margin:0 0 10px;font-size:13px;color:var(--ta-muted);padding:10px 12px;border:1px dashed var(--ta-line);border-radius:10px}
+.fi-visits li{flex-direction:column;align-items:stretch;gap:6px}
+.fi-visits li.current{border-color:var(--ta-brand);background:#f4faf6}
+.fi-visit__head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.fi-visit__now{margin-left:auto;font-size:10.5px;font-weight:600;color:var(--ta-brand);background:#e8f3ec;border-radius:999px;padding:2px 9px}
+.fi-visit__facts{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;align-items:center}
+.fi-visit__level{font-weight:600}
+.fi-visit__muted{color:var(--ta-muted)}
+.fi-visit__outcome{margin-left:auto;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:#eef0f2;color:var(--ta-muted)}
+.fi-visit__outcome.is-referred{background:#e8f3ec;color:var(--ta-brand)}
+.fi-visit__outcome.is-classified{background:#fff4e5;color:#b45309}
 .fi-visits span{color:var(--ta-muted)}
 
 @media(max-width:760px){

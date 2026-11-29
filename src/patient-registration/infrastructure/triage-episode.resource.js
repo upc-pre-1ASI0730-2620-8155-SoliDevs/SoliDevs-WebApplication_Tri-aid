@@ -26,6 +26,5 @@ export class OpenTriageEpisodeResource {
 export const EpisodeState = {
     Waiting: 'Waiting',
     InTriage: 'InTriage',
-    Attended: 'Attended',
     Referred: 'Referred'
 }

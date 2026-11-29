@@ -97,7 +97,7 @@ function saveManual(vt) {
 
 /* ---------- Confirmar / rechazar (US18) ---------- */
 async function onConfirm() {
-  const missing = DeviceType.filter(x => !props.episode.vitals[x.key]).map(x => vLabel(x.key))
+  const missing = DeviceType.filter(x => !String(props.episode.vitals[x.key]?.value ?? '').trim()).map(x => vLabel(x.key))
   if (missing.length) { notify({ type: 'error', title: t('pf.missing', { list: missing.join(', ') }) }); return }
   confirmReadings(props.episode)
   emit('confirmed')
@@ -112,7 +112,7 @@ function onReject() {
   <section class="ta-card fi-in" style="--d:2">
     <div class="fd-top">
       <div>
-        <h3 class="ta-h">{{ t('pf.devices') }}</h3>
+        <h3 class="ta-h">{{ t('pf.devicesTitle') }}</h3>
         <p class="ta-sub">{{ t('pf.devices.sub') }}</p>
       </div>
       <button class="ta-btn ta-btn--ghost" @click="showForm ? closeForm() : (showForm = true)"><i class="pi pi-sync"></i>{{ t('pf.link') }}</button>
