@@ -78,7 +78,7 @@ export class SpecialtyAssignmentService {
      * `specialtyRef` es el objeto completo del catalogo (incluye restricciones
      * demographic maxAge/minAge constraints).
      */
-    async refer(episodeId, { specialtyRef, symptom }, age = null) {
+    async refer(episodeId, { specialtyRef, symptom, reason = null }, age = null) {
         await delay(180)
         const specialty = specialtyRef?.key
         if (!specialty) return { ok: false, error: 'referral.error.invalidSpecialty' }
@@ -96,7 +96,7 @@ export class SpecialtyAssignmentService {
         }
         // The API owns the flow: it resolves the room and computes the queue
         // position from the live referrals of that specialty.
-        const response = await this.api.referEpisode(episodeId, specialtyRef.id, symptom)
+        const response = await this.api.referEpisode(episodeId, specialtyRef.id, symptom, reason)
         referral = ReferralAssembler.toEntity(response.data)
         return { ok: true, data: referral }
     }

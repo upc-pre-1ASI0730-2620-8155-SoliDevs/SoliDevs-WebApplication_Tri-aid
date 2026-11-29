@@ -61,10 +61,10 @@ export class SpecialtyAssignmentApi extends BaseApi {
      * does not expose POST /referrals: creation goes through
      * POST /specialty-assignment/episode/{id}/refer with the catalog id.
      */
-    referEpisode(episodeId, specialtyId, symptom) {
+    referEpisode(episodeId, specialtyId, symptom, reason = null) {
         const base = this.#referralsEndpoint.endpointPath.replace(/\/referrals$/, '')
         // The referral is tagged with the signed-in institution so tenant-scoped reads keep it visible.
-        return this.http.post(`${base}/episode/${episodeId}/refer`, { specialtyId, symptom, institution: session.institution || undefined })
+        return this.http.post(`${base}/episode/${episodeId}/refer`, { specialtyId, symptom, institution: session.institution || undefined, reason: reason || undefined })
     }
 
     updateReferral(id, resource) {
