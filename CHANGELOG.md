@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.18.3] - 2026-11-30
+
+### Fixed
+- Sidebar: "Devices" is highlighted as the active section like the other items (it pointed to the redirecting path).
+
 ## [3.18.2] - 2026-11-30
 
 ### Fixed

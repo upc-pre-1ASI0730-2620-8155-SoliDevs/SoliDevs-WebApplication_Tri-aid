@@ -17,7 +17,7 @@ const allItems = [
   { key: 'nav.patients', icon: 'pi pi-users', to: '/patient-registration' },
   { key: 'nav.incidents', icon: 'pi pi-bell', to: '/incidents', incidents: true },
   { key: 'nav.reports', icon: 'pi pi-file', to: '/reports' },
-  { key: 'nav.devices', icon: 'pi pi-desktop', to: '/devices' },
+  { key: 'nav.devices', icon: 'pi pi-desktop', to: '/vital-signs-capture/devices' },
   { key: 'nav.profile', icon: 'pi pi-user', to: '/profile' },
   { key: 'nav.users', icon: 'pi pi-user-plus', to: '/users', adminOnly: true },
   { key: 'nav.subscription', icon: 'pi pi-shield', to: '/subscriptions', adminOnly: true }
