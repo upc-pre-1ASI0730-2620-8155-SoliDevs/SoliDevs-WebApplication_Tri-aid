@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.18.2] - 2026-11-30
+
+### Fixed
+- Patient portal: arrival, confirmation and referral times are read as UTC before being shown in local time, so they match the times displayed in the staff panel.
+
 ## [3.18.1] - 2026-11-30
 
 ### Fixed
