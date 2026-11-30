@@ -18,6 +18,8 @@ const o = computed(() => store.overview)
 const patient = computed(() => o.value?.patient)
 const episode = computed(() => o.value?.episode)
 const cls = computed(() => o.value?.classification)
+/** Only a classification confirmed by the triage staff is a priority for the patient. */
+const confirmed = computed(() => cls.value?.state === 'Confirmed')
 const referral = computed(() => o.value?.referral)
 
 const fmtTime = iso => iso ? new Date(iso).toLocaleTimeString(locale.value === 'en' ? 'en-US' : 'es-PE', { hour: '2-digit', minute: '2-digit' }) : '—'
@@ -31,7 +33,7 @@ const timeline = computed(() => {
   steps.push({ key: 'arrival', done: true, now: false, time: fmtTime(episode.value.arrivalTime) })
   const hasVitals = !!episode.value && cls.value !== null
   steps.push({ key: 'vitals', done: hasVitals, now: !hasVitals && episode.value.state !== 'Waiting', time: '' })
-  steps.push({ key: 'priority', done: !!cls.value, now: !!cls.value && !referral.value, time: cls.value?.confirmedAt ? fmtTime(cls.value.confirmedAt) : '' })
+  steps.push({ key: 'priority', done: confirmed.value, now: !confirmed.value && hasVitals, time: confirmed.value ? fmtTime(cls.value.confirmedAt) : '' , sub: confirmed.value ? null : 'portal.timeline.priorityPendingSub' })
   steps.push({ key: 'waiting', done: !!referral.value, now: !!referral.value, time: '' })
   return steps
 })
@@ -72,9 +74,13 @@ onMounted(async () => {
             <p class="pp-hero__sub">{{ t('portal.status.referredSub') }}</p>
             <div class="pp-hero__room"><span class="l">{{ t('portal.status.room') }}</span><span class="n">{{ referral.room }}</span></div>
           </template>
-          <template v-else-if="cls">
+          <template v-else-if="confirmed">
             <div class="pp-hero__title">{{ t('portal.status.classifiedTitle') }}</div>
             <p class="pp-hero__sub">{{ t('portal.status.classifiedSub') }}</p>
+          </template>
+          <template v-else-if="cls">
+            <div class="pp-hero__title">{{ t('portal.status.evaluatingTitle') }}</div>
+            <p class="pp-hero__sub">{{ t('portal.status.evaluatingSub') }}</p>
           </template>
           <template v-else>
             <div class="pp-hero__title">{{ t('portal.status.waitingTitle') }}</div>
@@ -83,7 +89,7 @@ onMounted(async () => {
           <svg class="pp-hero__ecg" viewBox="0 0 160 40" aria-hidden="true"><path d="M0 22h28l6-14 8 26 7-18 5 6h30l5-10 7 16 6-8h48" fill="none" stroke="#34d27b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </section>
 
-        <section v-if="cls" class="pp-card">
+        <section v-if="confirmed" class="pp-card">
           <span class="pp-card__label">{{ t('portal.status.priority') }}</span>
           <div class="pp-prio-row">
             <span class="pp-prio" :data-level="cls.level">{{ cls.roman }}</span>
@@ -106,7 +112,7 @@ onMounted(async () => {
               <span class="pp-tl-step__d"></span>
               <span>
                 <span class="pp-tl-step__t">{{ t(`portal.timeline.${s.key}`) }}</span>
-                <span class="pp-tl-step__s">{{ t(`portal.timeline.${s.key}Sub`) }}</span>
+                <span class="pp-tl-step__s">{{ s.sub ? t(s.sub) : t(`portal.timeline.${s.key}Sub`) }}</span>
               </span>
               <span class="pp-tl-step__h">{{ s.now ? t('portal.timeline.now') : s.time || '—' }}</span>
             </div>
