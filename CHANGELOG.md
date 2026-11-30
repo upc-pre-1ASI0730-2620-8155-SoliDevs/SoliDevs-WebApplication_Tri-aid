@@ -7,35 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [3.18.4] - 2026-11-30
+## [4.0.0] - 2026-11-28
+
+Stable release of the web application: the full emergency triage flow from admission to the patient portal.
+
+### Added
+- Patient portal (status, live queue turn, voucher with QR) and the admission voucher scanner.
+- Incidents center: one incident per patient, acknowledge and escalate to Trauma Shock.
+- Staff sign-in with JWT, staff accounts with roles and shifts, institution registration with plans and trial.
+- Referral voucher delivered by e-mail.
+- Institution isolation: every institution only sees its own patients, episodes, referrals and incidents.
+
+- Visit history in the patient file shows every visit with its triage level, specialty and outcome.
+- Voucher dialog adapted to phones (two columns, centered QR) and the referral actions stack on small screens.
+- Every request carries the UI language (`Accept-Language`), so backend errors arrive in Spanish or English.
+- Incidents are stored with language-neutral keys and shown in the UI language; locale catalogs are nested by module.
+- Mobile sidebar: the menu scrolls on its own and the account block stays visible; "Incidentes" in Spanish copy.
 
 ### Changed
-- The devices view lives at `/devices`; the old `/vital-signs-capture/devices` address redirects to it.
+- The portal lives inside the Patient Registration and IAM contexts instead of its own folder (3.15.0).
+- The patient portal care timeline ends at the specialty handoff, and the registration dialog presents only the portal access code (3.16.0).
+- Only the Essential and Professional plans are offered (the Institutional plan is gone); the trial shows its renewal date.
+- Alerting became the Incidents bounded context; incidents endpoint moved to `/incidents`.
+- Redesigned panel, patients and staff lists, reports with the NT-158 chart, status skeletons while loading.
 
-## [3.18.3] - 2026-11-30
-
-### Fixed
-- Sidebar: "Devices" is highlighted as the active section like the other items (it pointed to the redirecting path).
-
-## [3.18.2] - 2026-11-30
-
-### Fixed
-- Patient portal: arrival, confirmation and referral times are read as UTC before being shown in local time, so they match the times displayed in the staff panel.
-
-## [3.18.1] - 2026-11-30
-
-### Fixed
-- A tab opened before a deploy no longer breaks when navigating to a lazy-loaded view (`Failed to fetch dynamically imported module`): the app reloads once to pick up the new build, and `index.html` is no longer cached by the browser.
-
-## [3.18.0] - 2026-11-29
-
-### Fixed
-- Patient portal: a priority suggested by the system but not yet confirmed by the triage staff is no longer shown as the patient's level. The portal displays "Vitals recorded, under evaluation" until the classification is confirmed.
-
-## [3.17.0] - 2026-11-29
-
-### Fixed
+### Fixed after the release candidate (30/11)
 - Changing the suggested specialty when referring a patient no longer fails with a conflict: the reason written by the staff travels with the referral request.
+- Patient portal: a priority suggested by the system but not yet confirmed by the triage staff is no longer shown as the patient's level. The portal displays "Vitals recorded, under evaluation" until the classification is confirmed.
+- A tab opened before a deploy no longer breaks when navigating to a lazy-loaded view (`Failed to fetch dynamically imported module`): the app reloads once to pick up the new build, and `index.html` is no longer cached by the browser.
+- Patient portal: arrival, confirmation and referral times are read as UTC before being shown in local time, so they match the times displayed in the staff panel.
+- Sidebar: "Devices" is highlighted as the active section like the other items (it pointed to the redirecting path).
+- The devices view lives at `/devices`; the old `/vital-signs-capture/devices` address redirects to it.
 
 ## [3.16.0] - 2026-11-28
 
