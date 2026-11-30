@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.18.4] - 2026-11-30
+
+### Changed
+- The devices view lives at `/devices`; the old `/vital-signs-capture/devices` address redirects to it.
+
 ## [3.18.3] - 2026-11-30
 
 ### Fixed
