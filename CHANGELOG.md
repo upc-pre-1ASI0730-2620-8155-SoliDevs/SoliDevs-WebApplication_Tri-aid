@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.18.1] - 2026-11-30
+
+### Fixed
+- A tab opened before a deploy no longer breaks when navigating to a lazy-loaded view (`Failed to fetch dynamically imported module`): the app reloads once to pick up the new build, and `index.html` is no longer cached by the browser.
+
 ## [3.18.0] - 2026-11-29
 
 ### Fixed
